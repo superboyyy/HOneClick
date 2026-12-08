@@ -15,7 +15,8 @@
 - `SupportedKernels.entries`：按 `uname -r` 匹配 14 个 125 release + 109/115/117 旧内核
 - `MainActivity.runCve99491Pipeline`：按匹配项 stage 对应 exp、LKM、ko_syms
 - 内核不在支持列表时直接拒绝启动，不再回退到默认 98260 利用链
-- `PGS/PGT/PGT20` 的 `5.15.194-android13-8-gd1cdcc28f0f7` 因真机 cred trace 失败，已从支持列表移除
+- `PGS/PGT/PGT20` 的 `5.15.194-android13-8-gd1cdcc28f0f7` 因真机 cred trace 失败，已从支持列表移除；三款共用同一 `uname -r`，一条记录即覆盖全部三款
+- `BKQ-AN10` 的 `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k` 曾因 `req=0xc0` 被旧过滤误杀；2.1-beta 已改为接受 `sizeof + 8`，暂保留支持并等待复测
 
 ## 重要限制
 
