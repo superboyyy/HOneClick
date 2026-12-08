@@ -831,8 +831,9 @@ private fun PrimaryActionButton(
     palette: GlassPalette,
     onClick: () -> Unit
 ) {
-    val enabled = !state.busy
-    val ready = state.shizukuReady
+    val kernelSupported = state.kernelSupported
+    val enabled = !state.busy && kernelSupported
+    val ready = state.shizukuReady && kernelSupported
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -855,12 +856,14 @@ private fun PrimaryActionButton(
     }
     val label = when {
         state.busy -> I18n.t("03 正在执行提权…")
+        !kernelSupported -> I18n.t("当前内核不在支持列表")
         state.rootReady -> I18n.t("03 Root 已就绪 · 重新验收")
         ready -> I18n.t("03 开始提权")
         else -> I18n.t("03 开始提权（需先完成 01）")
     }
     val textColor = when {
         state.busy -> palette.foreground.copy(alpha = 0.64f)
+        !kernelSupported -> palette.danger
         ready -> palette.foreground
         else -> palette.muted
     }
@@ -1095,19 +1098,19 @@ private fun DevicePanel(
 
     val matchBadgeText = when {
         matched != null -> I18n.t("内核已支持")
-        hasKernel -> I18n.t("未验证内核")
+        hasKernel -> I18n.t("不支持的内核")
         else -> I18n.t("待检测")
     }
     val matchBadgeColor = when {
         matched != null -> palette.positive
-        hasKernel -> palette.warning
+        hasKernel -> palette.danger
         else -> palette.muted
     }
 
     val routeSummary = when (state.exploitChoice) {
         ExploitChoice.AUTO -> when {
             matched != null -> I18n.t("自动模式：已匹配当前内核，将优先使用 ${matched.preferredRoute.label}。", "Auto Mode: Current kernel matched; will prioritize ${matched.preferredRoute.label}.")
-            hasKernel -> I18n.t("自动模式：当前内核不在内置列表中，将尝试默认利用链。", "Auto Mode: Current kernel is not in the built-in list; will try the default exploit chain.")
+            hasKernel -> I18n.t("自动模式：当前内核不在支持列表中，已禁止启动。", "Auto Mode: Current kernel is not in the supported list; start is blocked.")
             else -> I18n.t("自动模式：连接 Shizuku 后按实际内核选择利用链。", "Auto Mode: Will select exploit chain based on actual kernel after connecting Shizuku.")
         }
         ExploitChoice.CVE_99491 -> I18n.t("已手动指定 99491 利用链。")
@@ -1231,11 +1234,12 @@ private fun DevicePanel(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ExploitChoice.entries.forEach { choice ->
-                val compatible = choice != ExploitChoice.CVE_99491 || state.supports99491
+                val compatible = choice == ExploitChoice.AUTO ||
+                        matched?.routes?.contains(choice) == true
                 RouteChip(
                     label = choice.label,
                     selected = state.exploitChoice == choice,
-                    enabled = !state.busy && compatible,
+                    enabled = !state.busy && state.kernelSupported && compatible,
                     incompatible = !compatible,
                     palette = palette,
                     modifier = Modifier.weight(1f)

@@ -16,10 +16,12 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 - `multi` 构建内置 SukiSU / KernelSU / FinaSU 三个管理器，可在应用内切换；FinaSU 目前为实验性，非 6.18 KMI 使用 KernelSU 兼容 LKM
 - 支持应用内切换中文 / English；选择会持久化到本地
 - WKL-AN20/AN80 的 125 构建复用 117 内核（release 相同），因此继续走 117 的 `selinux_state-7` 路径；其余 35 个 125 构建是静态适配，**尚未真机验证**
-- 125 的 5.15/6.1/6.6/6.12/6.18 LKM 已按 KMI 重建；`PGS/PGT/PGT20/ROL` 的 `cred_link` 是 experimental trace 站点
+- 125 的 5.15/6.1/6.6/6.12/6.18 LKM 已按 KMI 重建；`ROL` 的 `cred_link` 是 experimental trace 站点，`PGS/PGT/PGT20` 已因实测失败移除
 - 默认路由：AUTO 在已知 117 上选择 CVE-2026-99491，在 109/115 上选择 CVE-2026-98260；可手动切换
 - 98260 引擎按实际 `uname -r` 选择 109、115 或 117 内核配置
-- 对应内核的机器都可以尝试；目前只有 WKL-AN20（117）和 Win2 有真机验证记录，125 适配不要外推为已验证 root。
+- 只有内置支持列表中的内核允许启动；不在列表的内核会被直接拒绝，不再回退到默认利用链。
+- `PGS/PGT/PGT20` 的 `5.15.194-android13-8-gd1cdcc28f0f7` 因 99491 cred trace 实测失败，已从支持列表移除。
+- 目前只有 WKL-AN20（117）和 Win2 有真机验证记录，125 适配不要外推为已验证 root。
 - root 类型：当前启动有效的临时 root，重启后失效
 - 不包含：bootloader 解锁、刷写分区、永久 root
 
@@ -27,7 +29,7 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 
 1. 安装并连接 Shizuku。
 2. 选择并安装 SukiSU / KernelSU / FinaSU 管理器（默认 SukiSU；FinaSU 为实验性）。
-3. 读取设备与完整内核指纹，不再限制设备型号。
+3. 读取设备与完整内核指纹；内核必须精确命中内置支持列表，否则禁止启动提权。
 4. AUTO：117 选择 CVE-2026-99491，109/115 选择 CVE-2026-98260；可手动切换。
 5. 98260 根据实际 `uname -r` 自动加载匹配的地址、KASLR 泄漏点与模块符号表；99491 在 117 上使用固定目标 `selinux_state-7` + pwn 进程内 SukiSU `ko_patch`。
 6. 98260 正式运行采用与命令行一致的静默时序，跳过预检；需要诊断时单独执行 `--preflight`。
@@ -36,7 +38,7 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 
 ## 使用
 
-1. 连接 Shizuku 后读取实际 `uname -r`；AUTO 在 117 上使用 `99491`，在 109/115 上使用 `98260`。
+1. 连接 Shizuku 后读取实际 `uname -r`；只有支持列表中的内核可继续，AUTO 在 117 上使用 `99491`，在 109/115 上使用 `98260`。
 2. 打开无线调试和 Shizuku 服务。
 3. 安装并打开 HOneClick。
 4. 点击 `01 SHIZUKU` 步骤卡并在 Shizuku 中完成授权。
@@ -46,7 +48,7 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 
 运行大概需要 10-30 分钟，在某一个步骤如超过 5 分钟，重启手机再来一遍兴许是更好的选择。
 
-设备型号不再作为硬拦截条件，但漏洞地址仍与内核版本绑定。手动在未知内核选择利用链可能导致失败、重启或数据损失；使用 `--preflight` 诊断失败时应立即停止，不要绕过。
+设备型号不作为拦截条件，但内核必须先命中内置支持列表。未命中时应用会禁用 `03` 并拒绝执行，不会回退到默认利用链；手动选择的利用链也必须属于当前内核支持的范围。使用 `--preflight` 诊断失败时应立即停止，不要绕过。
 
 ## 构建
 
@@ -172,7 +174,7 @@ HOneClick 主应用清单未申请 `INTERNET` 权限，不包含遥测、广告�
 2.1-beta 集成 36 个 `11.0.0.125` 构建、16 个内核 release 的 99491 路由。完整机型对应、扫描覆盖、参数矩阵和 KMI/LKM 记录见 [docs/99491-125/](docs/99491-125/)。
 
 - 5.15 / 6.1 / 6.6 / 6.12 / 6.18 分别使用对应 KMI 的 KernelSU/SukiSU LKM，并按模型重新生成 `ko_syms`。
-- `PGS/PGT/PGT20/ROL` 的 `cred_link` 是静态推导的 experimental trace 站点。
+- `ROL` 的 `cred_link` 是静态推导的 experimental trace 站点；`PGS/PGT/PGT20` 已从支持列表移除。
 - 除 WKL-125（复用 117 内核）外，其余 35 个 125 构建尚未真机验证。
 
 ## 已知限制

@@ -12,13 +12,15 @@
 
 - `assets/exp/<label>`：15 个 release 代表 exp（WKL-125 复用 117）
 - `src/kernelsu/assets/lkm|syms/`、`src/sukisu/assets/lkm|syms/`：按 flavor 打包的 15 组 LKM/符号表
-- `SupportedKernels.entries`：按 `uname -r` 匹配 16 个 125 release + 109/115/117 旧内核
+- `SupportedKernels.entries`：按 `uname -r` 匹配 14 个 125 release + 109/115/117 旧内核
 - `MainActivity.runCve99491Pipeline`：按匹配项 stage 对应 exp、LKM、ko_syms
+- 内核不在支持列表时直接拒绝启动，不再回退到默认 98260 利用链
+- `PGS/PGT/PGT20` 的 `5.15.194-android13-8-gd1cdcc28f0f7` 因真机 cred trace 失败，已从支持列表移除
 
 ## 重要限制
 
 - 没有真机验证 125 适配；不能声明任何机型已 root。
-- `PGS/PGT/PGT20/ROL` 的 `cred_link` 是 experimental trace 站点；`PGS/PGT20` 零售名仍未确认。
+- `ROL` 的 `cred_link` 是 experimental trace 站点；`PGS/PGT/PGT20` 已因真机失败移除，`PGS/PGT20` 零售名仍未确认。
 - WKL-125 的 release 与 117 相同，复用现有 117 路径；其余 35 个构建使用新的 `exp125`。
 
 ## 2.1-beta 构建

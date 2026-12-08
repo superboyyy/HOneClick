@@ -276,11 +276,22 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     public void onStartRoot() {
         getWindow().getDecorView().performHapticFeedback(
                 HapticFeedbackConstants.CONFIRM);
+        if (uiState.getMatchedKernel() == null) {
+            uiState.setStatus(I18n.t("当前内核不在支持列表"),
+                    I18n.t("当前内核不在支持列表，已禁止启动：") + uiState.getCurrentKernel(),
+                    StatusTone.ERROR, false);
+            logError("✗ " + I18n.t("当前内核不在支持列表，已禁止启动：")
+                    + uiState.getCurrentKernel());
+            return;
+        }
         startPipeline();
     }
 
     @Override
     public void onSelectExploit(ExploitChoice choice) {
+        SupportedKernelSpec spec = uiState.getMatchedKernel();
+        if (spec == null) return;
+        if (choice != ExploitChoice.AUTO && !spec.getRoutes().contains(choice)) return;
         uiState.setExploitChoice(choice);
         log("利用链选择：" + choice.getLabel());
     }
@@ -293,7 +304,14 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             String kernel = probe("uname -r").trim();
             if (kernel.isEmpty())
                 return;
-            ui.post(() -> uiState.updateKernel(kernel));
+            ui.post(() -> {
+                uiState.updateKernel(kernel);
+                if (SupportedKernels.find(kernel) == null) {
+                    uiState.setStatus(I18n.t("当前内核不在支持列表"),
+                            I18n.t("当前内核不在支持列表，已禁止启动：") + kernel,
+                            StatusTone.ERROR, false);
+                }
+            });
         } catch (Throwable ignored) {
         }
     }
@@ -431,6 +449,16 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             String model = shell("getprop ro.product.model").trim();
             String device = shell("getprop ro.product.device").trim();
             ui.post(() -> uiState.updateKernel(kernel));
+            if (SupportedKernels.find(kernel) == null) {
+                String message = I18n.t("当前内核不在支持列表，已禁止启动：") + kernel;
+                logError("✗ " + message);
+                ui.post(() -> {
+                    uiState.failCurrentStage();
+                    uiState.setStatus(I18n.t("当前内核不在支持列表"), message,
+                            StatusTone.ERROR, false);
+                });
+                return;
+            }
             log("model=" + model + " device=" + device + " kernel=" + kernel);
             log("实际内核：" + kernel + "；自动路由："
                     + SupportedKernels.recommendedFor(kernel).getLabel());
@@ -496,24 +524,17 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         }
     }
 
-    private static boolean isKnownCve98260Kernel(String kernel) {
-        return SupportedKernels.supports98260(kernel);
-    }
-
-    private static boolean isCve99491Kernel(String kernel) {
-        return SupportedKernels.supports99491(kernel);
-    }
-
     private ExploitChoice resolveExploit(String kernel, ExploitChoice requested) {
-        if (requested == ExploitChoice.CVE_99491)
-            return ExploitChoice.CVE_99491;
-        if (requested == ExploitChoice.CVE_98260)
-            return ExploitChoice.CVE_98260;
-        if (isCve99491Kernel(kernel))
-            return ExploitChoice.CVE_99491;
-        if (isKnownCve98260Kernel(kernel))
-            return ExploitChoice.CVE_98260;
-        return ExploitChoice.CVE_98260;
+        SupportedKernelSpec spec = SupportedKernels.find(kernel);
+        if (spec == null)
+            throw new IllegalStateException(
+                    I18n.t("当前内核不在支持列表，已禁止启动：") + kernel);
+        if (requested == ExploitChoice.AUTO)
+            return spec.getPreferredRoute();
+        if (!spec.getRoutes().contains(requested))
+            throw new IllegalStateException(
+                    I18n.t("当前内核不支持所选利用链：") + requested.getLabel());
+        return requested;
     }
 
     private void stageCommonAssets() throws Exception {
