@@ -22,8 +22,8 @@ android {
         applicationId = "com.aiden.honeclick"
         minSdk = 29
         targetSdk = 35
-        versionCode = 64
-        versionName = "2.0"
+        versionCode = 66
+        versionName = "2.1-beta"
     }
 
     compileOptions {
@@ -50,6 +50,9 @@ android {
             buildConfigField("String", "ROOT_MANAGER_NAME", "\"KernelSU\"")
             buildConfigField("String", "ROOT_MANAGER_LKM_ASSET", "\"ksu-template-117.ko\"")
             buildConfigField("String", "ROOT_MANAGER_SYMS_ASSET", "\"ko_syms-117.txt\"")
+            buildConfigField("String", "ROOT_MANAGER_KSUD_ASSET", "\"ksud\"")
+            buildConfigField("String", "SUPPORTED_MANAGERS", "\"kernelsu\"")
+            buildConfigField("String", "DEFAULT_MANAGER", "\"kernelsu\"")
             applicationIdSuffix = ".kernelsu"
             versionNameSuffix = "-KernelSU"
             manifestPlaceholders["appName"] = "HOneClick KernelSU"
@@ -66,6 +69,15 @@ android {
             buildConfigField("String", "ROOT_MANAGER_NAME", "\"SukiSU\"")
             buildConfigField("String", "ROOT_MANAGER_LKM_ASSET", "\"sukisu-template-117.ko\"")
             buildConfigField("String", "ROOT_MANAGER_SYMS_ASSET", "\"ko_syms-sukisu117.txt\"")
+            buildConfigField("String", "ROOT_MANAGER_KSUD_ASSET", "\"ksud\"")
+            buildConfigField("String", "SUPPORTED_MANAGERS", "\"sukisu\"")
+            buildConfigField("String", "DEFAULT_MANAGER", "\"sukisu\"")
+            manifestPlaceholders["appName"] = "HOneClick"
+        }
+        create("multi") {
+            dimension = "manager"
+            buildConfigField("String", "SUPPORTED_MANAGERS", "\"kernelsu,sukisu,finasu\"")
+            buildConfigField("String", "DEFAULT_MANAGER", "\"sukisu\"")
             manifestPlaceholders["appName"] = "HOneClick"
         }
     }

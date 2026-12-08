@@ -29,18 +29,21 @@ srcdir="$root/native/cve99491"
 out=${1:-"$root/assets"}
 mkdir -p "$out"
 
-[ -f "$srcdir/exp117.c" ] || { echo "missing $srcdir/exp117.c" >&2; exit 1; }
 [ -f "$srcdir/ko_patch.c" ] || { echo "missing $srcdir/ko_patch.c" >&2; exit 1; }
 [ -f "$srcdir/ko_patch_main.c" ] || { echo "missing $srcdir/ko_patch_main.c" >&2; exit 1; }
 
-"$cc" -O2 -static -s -pthread -I"$srcdir" \
-    -o "$out/exp117" \
-    "$srcdir/exp117.c"
+for n in 117 125; do
+    [ -f "$srcdir/exp$n.c" ] || continue
+    "$cc" -O2 -static -s -pthread -I"$srcdir" \
+        -o "$out/exp$n" \
+        "$srcdir/exp$n.c"
+    chmod 755 "$out/exp$n"
+done
 "$cc" -O2 -static -s -I"$srcdir" \
     -o "$out/ko_patch" \
     "$srcdir/ko_patch.c" \
     "$srcdir/ko_patch_main.c"
 
-chmod 755 "$out/exp117" "$out/ko_patch"
+chmod 755 "$out/ko_patch"
 echo "Built CVE-2026-99491 runtime helpers in $out"
-shasum -a 256 "$out/exp117" "$out/ko_patch"
+shasum -a 256 "$out"/exp117 "$out"/exp125 "$out/ko_patch"

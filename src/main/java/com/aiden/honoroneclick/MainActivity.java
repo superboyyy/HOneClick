@@ -45,18 +45,15 @@ import rikka.shizuku.ShizukuBinderWrapper;
 
 public final class MainActivity extends ComponentActivity implements UiActions {
     private static final int REQ_SHIZUKU = 1001;
+    private static final String PREFS = "honeclick_prefs";
+    private static final String KEY_LANGUAGE = "language";
     private static volatile String WORK;
     private static final String CVE_98260_ROOT_SOCKET_PREFIX =
             "/data/local/tmp/cve98260-root-";
     private static final long CVE_98260_QUIET_WAIT_MS = 15_000L;
     private static final long CVE_98260_POLL_INTERVAL_MS = 15_000L;
     private static final long CVE_98260_ROOT_TIMEOUT_MS = 5 * 60_000L;
-    private static final String MANAGER = BuildConfig.ROOT_MANAGER_PACKAGE;
-    private static final long MANAGER_VERSION_CODE = BuildConfig.ROOT_MANAGER_VERSION_CODE;
-    private static final String MANAGER_CERT_SHA256 = BuildConfig.ROOT_MANAGER_CERT_SHA256;
-    private static final String MANAGER_ASSET_SHA256 = BuildConfig.ROOT_MANAGER_ASSET_SHA256;
-    private static final String MANAGER_ASSET_NAME = BuildConfig.ROOT_MANAGER_ASSET_NAME;
-    private static final String MANAGER_NAME = BuildConfig.ROOT_MANAGER_NAME;
+    private RootManagerSpec manager;
     private static final String SHIZUKU_ASSET_SHA256 =
             "6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f";
 
@@ -131,7 +128,15 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         window.setStatusBarColor(Color.TRANSPARENT);
         window.setNavigationBarColor(Color.TRANSPARENT);
         WindowCompat.setDecorFitsSystemWindows(window, false);
+        manager = Managers.current(this);
         uiState = new UiState();
+        uiState.setManager(manager.getKey(), manager.getDisplayName());
+        String savedLanguage = getSharedPreferences(PREFS, MODE_PRIVATE)
+                .getString(KEY_LANGUAGE, AppLanguage.ZH.name());
+        AppLanguage language = AppLanguage.EN.name().equals(savedLanguage)
+                ? AppLanguage.EN : AppLanguage.ZH;
+        I18n.setLanguage(language);
+        uiState.updateLanguage(language);
         refreshManagerStatus();
         ComposeView composeView = new ComposeView(this);
         ComposeBridge.attach(composeView, uiState, this);
@@ -243,14 +248,14 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     private void openManagerInstaller() {
         try {
             if (isOfficialManagerInstalled()) {
-                log("已检测到官方 " + MANAGER_NAME + " 管理器，签名和版本校验通过。");
-                launchPackage(MANAGER);
+                log("已检测到官方 " + manager.getDisplayName() + " 管理器，签名和版本校验通过。");
+                launchPackage(manager.getPackageName());
                 return;
             }
-            throw new IllegalStateException("已安装的 " + MANAGER_NAME + " 管理器签名或版本不匹配");
+            throw new IllegalStateException("已安装的 " + manager.getDisplayName() + " 管理器签名或版本不匹配");
         } catch (Exception missing) {
             try {
-                installBundledApk(MANAGER_ASSET_NAME);
+                installBundledApk(manager.getApkAsset());
             } catch (Throwable t) {
                 logError("无法启动管理器安装器：" + t);
             }
@@ -297,17 +302,35 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     public void onClearLogs() {
         uiState.clearLogs();
     }
+    @Override
+    public void onSelectManager(String key) {
+        if (busy) return;
+        manager = Managers.select(this, key);
+        uiState.setManager(manager.getKey(), manager.getDisplayName());
+        refreshManagerStatus();
+        log(I18n.t("已切换管理器：") + manager.getDisplayName());
+    }
+
+    @Override
+    public void onToggleLanguage() {
+        AppLanguage next = uiState.getLanguage() == AppLanguage.ZH
+                ? AppLanguage.EN : AppLanguage.ZH;
+        I18n.setLanguage(next);
+        uiState.updateLanguage(next);
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString(KEY_LANGUAGE, next.name()).apply();
+    }
 
     private void installBundledApk(String assetName) throws Exception {
         boolean shizuku = "ShizukuManager.apk".equals(assetName);
         byte[] expected = hexToBytes(shizuku
-                ? SHIZUKU_ASSET_SHA256 : MANAGER_ASSET_SHA256);
+                ? SHIZUKU_ASSET_SHA256 : manager.getApkSha256());
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         File directory = new File(getCacheDir(), "installer");
         if (!directory.exists() && !directory.mkdirs())
             throw new IllegalStateException("无法创建安装缓存目录");
         File apk = new File(directory,
-                shizuku ? "ShizukuManager.apk" : MANAGER_ASSET_NAME);
+                shizuku ? "ShizukuManager.apk" : "manager.apk");
         try (InputStream in = getAssets().open(assetName);
              OutputStream out = new FileOutputStream(apk)) {
             byte[] b = new byte[65536];
@@ -320,7 +343,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         }
         if (!MessageDigest.isEqual(expected, digest.digest())) {
             apk.delete();
-            throw new IllegalStateException((shizuku ? "Shizuku" : MANAGER_NAME)
+            throw new IllegalStateException((shizuku ? "Shizuku" : manager.getDisplayName())
                     + " 安装包校验失败");
         }
         Uri uri = FileProvider.getUriForFile(
@@ -331,21 +354,21 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                         | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(prompt);
         log("已打开系统安装页，请确认安装官方 "
-                + (shizuku ? "Shizuku" : MANAGER_NAME) + "。");
+                + (shizuku ? "Shizuku" : manager.getDisplayName()) + "。");
     }
 
     private boolean isOfficialManagerInstalled() {
         try {
             PackageInfo info = getPackageManager().getPackageInfo(
-                    MANAGER, PackageManager.GET_SIGNING_CERTIFICATES);
-            if (info.getLongVersionCode() != MANAGER_VERSION_CODE
+                    manager.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
+            if (info.getLongVersionCode() != manager.getVersionCode()
                     || info.signingInfo == null
                     || info.signingInfo.getApkContentsSigners() == null
                     || info.signingInfo.getApkContentsSigners().length == 0)
                 return false;
             byte[] cert = info.signingInfo.getApkContentsSigners()[0].toByteArray();
             String actual = toHex(MessageDigest.getInstance("SHA-256").digest(cert));
-            return MANAGER_CERT_SHA256.equals(actual);
+            return manager.getCertSha256().equals(actual);
         } catch (Throwable ignored) {
             return false;
         }
@@ -422,7 +445,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             prepareWorkDirectory();
             stageCommonAssets();
 
-            stage("检查已有 " + MANAGER_NAME, 34);
+            stage("检查已有 " + manager.getDisplayName(), 34);
             boolean moduleLive = shell(
                     "grep -qi kernelsu /proc/modules && echo LIVE || echo OFF").contains("LIVE");
             setKernelState(moduleLive ? "模块已加载" : "模块未加载",
@@ -435,8 +458,8 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             if (moduleLive && !"0".equals(existingUid))
                 setKernelState("需初始化", StatusTone.WARNING);
             if (moduleLive) {
-                stage("复用现有 " + MANAGER_NAME, 72);
-                setSystemStatus("正在接管 " + MANAGER_NAME, "复用本次启动已加载的模块",
+                stage("复用现有 " + manager.getDisplayName(), 72);
+                setSystemStatus("正在接管 " + manager.getDisplayName(), "复用本次启动已加载的模块",
                         StatusTone.RUNNING, false);
                 String grant = initializeKernelSU();
                 log(grant.trim());
@@ -497,7 +520,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         stageAsset("ksu_grant", WORK + "/ksu_grant", "755");
         stageAsset("ksu_grant.sh", WORK + "/ksu_grant.sh", "755");
         stageAsset("root_stage.sh", WORK + "/root_stage.sh", "755");
-        stageAsset("ksud", WORK + "/ksud", "755");
+        stageAsset(manager.getKsudAsset(), WORK + "/ksud", "755");
     }
 
     private KernelProfile findKernelProfile(String kernel) throws Exception {
@@ -550,6 +573,9 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         KernelProfile profile = findKernelProfile(kernel);
         log("98260 内核配置：" + profile.id + " · " + kernel);
         stage("准备 CVE-2026-98260 组件");
+        String legacyProfile = profile.id.substring(profile.id.lastIndexOf('-') + 1);
+        String moduleAsset = manager.getLegacyLkm().getOrDefault(legacyProfile, profile.moduleAsset);
+        String symbolsAsset = manager.getLegacySyms().getOrDefault(legacyProfile, profile.symbolsAsset);
         for (String name : new String[]{"cve98260_plant", "cve98260_slide",
                 "cve98260_su", "cve98260_module"}) {
             stageAsset(name, WORK + "/" + name, "755");
@@ -612,13 +638,13 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             waitForCve98260Root();
         }
 
-        stage("生成 " + MANAGER_NAME + " 模块");
-        byte[] template = readAsset(profile.moduleAsset);
-        Map<String, Long> symbols = loadSymbols(profile.symbolsAsset);
+        stage("生成 " + manager.getDisplayName() + " 模块");
+        byte[] template = readAsset(moduleAsset);
+        Map<String, Long> symbols = loadSymbols(symbolsAsset);
         byte[] module = patchModule(template, symbols, slide);
         stageBytes("ksu-patched.ko", module, "644");
 
-        stage("加载 " + MANAGER_NAME + " 模块");
+        stage("加载 " + manager.getDisplayName() + " 模块");
         boolean moduleLive = shell(
                 "grep -qi kernelsu /proc/modules && echo LIVE || echo OFF")
                 .contains("LIVE");
@@ -627,15 +653,15 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                     + WORK + "/cve98260_module " + WORK + "/ksu-patched.ko'"));
             log(load.trim());
         } else {
-            log(MANAGER_NAME + " 模块已处于加载状态，跳过 finit_module。");
+            log(manager.getDisplayName() + " 模块已处于加载状态，跳过 finit_module。");
         }
         if (!waitForKernelSuModule())
-            throw new IllegalStateException(MANAGER_NAME + " 模块加载失败");
+            throw new IllegalStateException(manager.getDisplayName() + " 模块加载失败");
         setKernelState("模块已加载", StatusTone.READY);
 
         // KernelSU 会把 SELinux 恢复为 Enforcing。此后的 bootstrap socket
         // 可能不再可由 shell 连接，收尾必须只走 KernelSU 的 su 通道。
-        stage("初始化 " + MANAGER_NAME + " 用户态");
+        stage("初始化 " + manager.getDisplayName() + " 用户态");
         String grant = initializeKernelSU();
         log(grant.trim());
     }
@@ -768,19 +794,20 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         progress(100);
         showRootReady();
         log(reused
-                ? "🎉 root 已就绪；已复用当前内核中的 " + MANAGER_NAME + "。"
+                ? "🎉 root 已就绪；已复用当前内核中的 " + manager.getDisplayName() + "。"
                 : "🎉 root 成功；利用链 " + route.getLabel()
-                        + "，" + MANAGER_NAME + " 管理器已可管理授权与模块。");
-        launchPackage(MANAGER);
+                        + "，" + manager.getDisplayName() + " 管理器已可管理授权与模块。");
+        launchPackage(manager.getPackageName());
     }
 
     private void cleanupStagingAfterSuccess() {
         String work = WORK;
         StringBuilder cmd = new StringBuilder(
-                "rm -f /data/local/tmp/exp117 /data/local/tmp/ko_patch"
-                        + " /data/local/tmp/ko_syms-117.txt /data/local/tmp/ksu-template-117.ko"
-                        + " /data/local/tmp/ksu-patched.ko /data/local/tmp/ksud"
-                        + " /data/local/tmp/root_stage.sh");
+                "rm -f /data/local/tmp/exp117 /data/local/tmp/exp125 /data/local/tmp/ko_patch"
+                        + " /data/local/tmp/ko_syms-117.txt /data/local/tmp/ko_syms-125.txt"
+                        + " /data/local/tmp/ksu-template-117.ko /data/local/tmp/ksu-template-125.ko"
+                        + " /data/local/tmp/ksu-patched.ko /data/local/tmp/ksu-patched-125.ko"
+                        + " /data/local/tmp/ksud /data/local/tmp/root_stage.sh");
         if (work != null && work.matches("^/data/local/tmp/honor-run-[0-9a-fA-F]+$")) {
             cmd.append(" && rm -rf '").append(work).append("'");
         }
@@ -802,18 +829,18 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                     + " && chmod 755 /data/local/tmp/root_stage.sh");
             String grant = shell("cd " + WORK + " && ./ksu_grant");
             if (!grant.contains("grant_root_rc=0") || !grant.contains("ROOT_STAGE_OK"))
-                throw new IllegalStateException(MANAGER_NAME + " root fd 初始化失败");
+                throw new IllegalStateException(manager.getDisplayName() + " root fd 初始化失败");
             String rootIdentity = shell("cat " + WORK + "/root_id").trim();
             log("root identity: " + rootIdentity.replace("\n", " | "));
             if (!rootIdentity.contains("uid=0(root)") || !rootIdentity.contains("context=u:r:ksu:s0"))
-                throw new IllegalStateException(MANAGER_NAME + " root 身份验收失败");
+                throw new IllegalStateException(manager.getDisplayName() + " root 身份验收失败");
             // Check from a fresh shell without env/timeout, which bypass
             // mksh's access() preflight and can hide broken cached credentials.
             String directSu = shell("/system/bin/su -c id").trim();
             log("direct su identity: " + directSu.replace("\n", " | "));
             if (!directSu.contains("uid=0(root)") || !directSu.contains("context=u:r:ksu:s0"))
                 throw new IllegalStateException(
-                        "普通 shell su 验收失败；请重启设备后重新提权，避免复用旧 " + MANAGER_NAME + " 模块");
+                        "普通 shell su 验收失败；请重启设备后重新提权，避免复用旧 " + manager.getDisplayName() + " 模块");
             return grant;
     }
 
@@ -1171,32 +1198,49 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         ui.post(() -> uiState.setStatus(title, detail, tone, active));
     }
 
+    private String legacyKey(SupportedKernelSpec spec) {
+        String v = spec.getVersion();
+        if (v.contains("g928d1bb4f1d7")) return "109";
+        if (v.contains("ge186062ea75f")) return "115";
+        return "117";
+    }
+
     private void runCve99491Pipeline(String kernel) throws Exception {
-        if (!SupportedKernels.supports99491(kernel))
+        SupportedKernelSpec spec = SupportedKernels.find(kernel);
+        if (spec == null || !spec.getRoutes().contains(ExploitChoice.CVE_99491))
             throw new IllegalStateException("当前内核不支持 CVE-2026-99491：" + kernel);
+        String expAsset = spec.getExpAsset();
+        String expName = spec.getExpName();
+        String buildLabel = expAsset.startsWith("exp/") ? expAsset.substring(4) : "";
+        String symsAsset = buildLabel.isEmpty()
+                ? manager.getKoSyms117()
+                : manager.getSymsDir() + "/" + buildLabel + ".txt";
+        String lkmAsset = buildLabel.isEmpty()
+                ? manager.getLegacyLkm().get(legacyKey(spec))
+                : manager.getLkmDir() + "/" + buildLabel + ".ko";
+        String devSyms = spec.getSymsName();
+        String devLkm = spec.getLkmName();
         stage("准备 CVE-2026-99491 组件");
-        stageAsset("exp117", WORK + "/exp117", "755");
+        stageAsset(expAsset, WORK + "/" + expName, "755");
         stageAsset("ko_patch", WORK + "/ko_patch", "755");
-        stageAsset(BuildConfig.ROOT_MANAGER_SYMS_ASSET,
-                WORK + "/ko_syms-117.txt", "644");
-        stageAsset(BuildConfig.ROOT_MANAGER_LKM_ASSET,
-                WORK + "/ksu-template-117.ko", "644");
-        shell("cp " + WORK + "/ko_patch " + WORK + "/ko_syms-117.txt "
-                + WORK + "/ksu-template-117.ko " + WORK + "/ksud "
+        stageAsset(symsAsset, WORK + "/" + devSyms, "644");
+        stageAsset(lkmAsset, WORK + "/" + devLkm, "644");
+        shell("cp " + WORK + "/ko_patch " + WORK + "/" + devSyms + " "
+                + WORK + "/" + devLkm + " " + WORK + "/ksud "
                 + WORK + "/root_stage.sh /data/local/tmp/"
                 + " && chmod 755 /data/local/tmp/ko_patch /data/local/tmp/ksud"
                 + " /data/local/tmp/root_stage.sh"
-                + " && chmod 644 /data/local/tmp/ko_syms-117.txt"
-                + " /data/local/tmp/ksu-template-117.ko");
+                + " && chmod 644 /data/local/tmp/" + devSyms
+                + " /data/local/tmp/" + devLkm);
 
         stage("执行 CVE-2026-99491 SELinux 提权");
         String out = shell("cd " + WORK
-                + " && ./exp117 --stage pwn --no-avc --spray 512");
+                + " && ./" + expName + " --stage pwn --no-avc --spray 512");
         logImportantLines(out, "");
         if (!out.contains("LOADKSU DONE module_live=1"))
             throw new IllegalStateException("99491 permissive/模块加载失败");
 
-        stage("初始化 " + MANAGER_NAME + " 用户态");
+        stage("初始化 " + manager.getDisplayName() + " 用户态");
         String grant = initializeKernelSU();
         log(grant.trim());
     }
@@ -1206,7 +1250,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             uiState.setRootReady(true);
             uiState.updateManager("运行中", isOfficialManagerInstalled(), StatusTone.SUCCESS);
             uiState.setStatus("Root 已就绪",
-                    MANAGER_NAME + " root fd 验收通过 · 本次启动有效",
+                    manager.getDisplayName() + " root fd 验收通过 · 本次启动有效",
                     StatusTone.SUCCESS, true);
         });
     }

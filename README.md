@@ -1,6 +1,6 @@
 # HOneClick
 
-HOneClick 是一个面向荣耀设备的实验性临时 root 与安全研究工具。它通过 Shizuku 执行本地漏洞链，按实际 `uname -r` 自动选择，并允许在未锁定内核上手动切换后端，加载匹配的 SukiSU/KernelSU 模块，并初始化对应用户态环境。默认构建使用 SukiSU Ultra。
+HOneClick 是一个面向荣耀设备的实验性临时 root 与安全研究工具。它通过 Shizuku 执行本地漏洞链，按实际 `uname -r` 自动选择，并允许在未锁定内核上手动切换后端，加载匹配的 root 管理器模块，并初始化对应用户态环境。新分支默认构建 `multi`，内置 SukiSU / KernelSU / FinaSU，可在应用内切换管理器和中/英文。
 
 English summary: HOneClick is an unofficial Honor temporary-root research tool with kernel-driven exploit routing. It is not affiliated with Honor, SukiSU, KernelSU, or Shizuku.
 
@@ -12,23 +12,27 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 - 已验证内核 A（109）：`6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` → 98260
 - 已验证内核 B（115）：`6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` → 98260
 - 已验证内核 C（117）：`6.18.21-android17-5-gfee2325de189-abogki572422516-4k` → 99491 / 98260
-- 默认路由：AUTO 在 117 上选择 CVE-2026-99491，在 109/115 上选择 CVE-2026-98260；可手动切换
+- 2.1-beta 新增 36 个 `11.0.0.125` 构建、16 个内核 release 的 99491 适配；按 `uname -r` 自动选择 `exp125/<release>`、对应 KMI 的 LKM 和 `ko_syms`
+- `multi` 构建内置 SukiSU / KernelSU / FinaSU 三个管理器，可在应用内切换；FinaSU 目前为实验性，非 6.18 KMI 使用 KernelSU 兼容 LKM
+- 支持应用内切换中文 / English；选择会持久化到本地
+- WKL-AN20/AN80 的 125 构建复用 117 内核（release 相同），因此继续走 117 的 `selinux_state-7` 路径；其余 35 个 125 构建是静态适配，**尚未真机验证**
+- 125 的 5.15/6.1/6.6/6.12/6.18 LKM 已按 KMI 重建；`PGS/PGT/PGT20/ROL` 的 `cred_link` 是 experimental trace 站点
+- 默认路由：AUTO 在已知 117 上选择 CVE-2026-99491，在 109/115 上选择 CVE-2026-98260；可手动切换
 - 98260 引擎按实际 `uname -r` 选择 109、115 或 117 内核配置
-- 99491 仅支持 117 内核；默认使用固定目标 `selinux_state-7`（`--no-avc`），模块在 pwn 进程内用 SukiSU `ko_patch` 补丁；98260 保留为 117 的备选
-- 对应内核的机器都可以尝试，目前在 Magic9 Pro Max 和 Win2 上验证。
+- 对应内核的机器都可以尝试；目前只有 WKL-AN20（117）和 Win2 有真机验证记录，125 适配不要外推为已验证 root。
 - root 类型：当前启动有效的临时 root，重启后失效
 - 不包含：bootloader 解锁、刷写分区、永久 root
 
 ## 功能
 
 1. 安装并连接 Shizuku。
-2. 安装 SukiSU Ultra 管理器（默认；KernelSU 风味可选）。
+2. 选择并安装 SukiSU / KernelSU / FinaSU 管理器（默认 SukiSU；FinaSU 为实验性）。
 3. 读取设备与完整内核指纹，不再限制设备型号。
 4. AUTO：117 选择 CVE-2026-99491，109/115 选择 CVE-2026-98260；可手动切换。
 5. 98260 根据实际 `uname -r` 自动加载匹配的地址、KASLR 泄漏点与模块符号表；99491 在 117 上使用固定目标 `selinux_state-7` + pwn 进程内 SukiSU `ko_patch`。
 6. 98260 正式运行采用与命令行一致的静默时序，跳过预检；需要诊断时单独执行 `--preflight`。
-7. 加载与当前内核和所选管理器匹配的 SukiSU/KernelSU 模块。
-8. 初始化 SukiSU/KernelSU 用户态组件并通过管理器授权应用和模块。
+7. 加载与当前内核和所选管理器匹配的 LKM。
+8. 初始化所选管理器的用户态组件并通过管理器授权应用和模块。
 
 ## 使用
 
@@ -36,9 +40,9 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 2. 打开无线调试和 Shizuku 服务。
 3. 安装并打开 HOneClick。
 4. 点击 `01 SHIZUKU` 步骤卡并在 Shizuku 中完成授权。
-5. 点击 `02 SUKISU` 步骤卡安装 SukiSU 管理器（默认）；安装完成后无需操作，返回本应用即可自动识别。
+5. 在顶部“管理器”选择 SukiSU / KernelSU / FinaSU，再点击 `02` 步骤卡安装对应管理器；安装完成后无需操作，返回本应用即可自动识别。
 6. 点击 `03 开始提权`（执行期间应用会自动保持屏幕常亮）。
-7. root 完成后，在 SukiSU 管理器中按需授权应用。
+7. root 完成后，在所选管理器中按需授权应用。
 
 运行大概需要 10-30 分钟，在某一个步骤如超过 5 分钟，重启手机再来一遍兴许是更好的选择。
 
@@ -105,15 +109,46 @@ export ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/28.2.13676358"
 
 ### APK 产品风味
 
-构建会生成两个可并存的 APK；默认使用 SukiSU：
+默认构建 `multi`；也可单独构建两个单管理器 flavor：
 
 ```bash
-./gradlew assembleSukisuDebug
+./gradlew assembleMultiDebug
 ./gradlew assembleKernelsuDebug
+./gradlew assembleSukisuDebug
 ```
 
-- `sukisu`（默认）：`com.aiden.honeclick`，内置 SukiSU Ultra 管理器、SukiSU `ksud` 和 109/115/117 对应的 SukiSU LKM 模板。
-- `kernelsu`：`com.aiden.honeclick.kernelsu`，内置 KernelSU 管理器，作为可选风味保留。
+- `multi`（默认）：`com.aiden.honeclick`，内置 SukiSU / KernelSU / FinaSU 管理器、三套 `ksud` 和逐 KMI 的 LKM/符号表；应用内可切换。
+- `kernelsu`：`com.aiden.honeclick.kernelsu`，仅内置 KernelSU，体积更小。
+- `sukisu`：`com.aiden.honeclick`，仅内置 SukiSU，保留旧单管理器构建。
+
+FinaSU 目前在 `multi` 中是实验性选项；109/115/117 legacy 路径使用 FinaSU 自带模板，125/逐 KMI 路径复用 KernelSU 兼容 LKM，尚未在全部机型真机验证。
+
+### CI / CD
+
+仓库包含两条 GitHub Actions：
+
+- `.github/workflows/build.yml`：校验管理器资产和 `ASSET_SHA256SUMS`，矩阵构建 `multi` / `kernelsu` / `sukisu` debug APK，并上传 artifact。
+- `.github/workflows/release.yml`：tag `v*` 时构建 `assembleMultiRelease` 并发布 GitHub Release。
+
+Release 需要以下 repository secrets：
+
+```text
+HONOR_KEYSTORE_BASE64
+HONOR_STORE_PASSWORD
+HONOR_KEY_ALIAS
+HONOR_KEY_PASSWORD
+```
+
+本地校验：
+
+```bash
+python3 scripts/verify-manager-assets.py
+./scripts/verify-assets.sh
+```
+
+### 中 / 英文切换
+
+应用顶部管理器栏右侧有 `EN` / `中文` 切换按钮；选择会持久化。当前 UI 文案已覆盖主要状态、步骤、路由和日志；动态错误日志中仍可能保留中文片段。
 
 ### SukiSU Ultra 命令行版本
 
@@ -132,10 +167,18 @@ HOneClick 主应用清单未申请 `INTERNET` 权限，不包含遥测、广告�
 
 随 APK 分发的 Shizuku 和 SukiSU/KernelSU 管理器属于独立应用，其联网权限和隐私行为以上游项目为准。
 
+## 11.0.0.125 适配
+
+2.1-beta 集成 36 个 `11.0.0.125` 构建、16 个内核 release 的 99491 路由。完整机型对应、扫描覆盖、参数矩阵和 KMI/LKM 记录见 [docs/99491-125/](docs/99491-125/)。
+
+- 5.15 / 6.1 / 6.6 / 6.12 / 6.18 分别使用对应 KMI 的 KernelSU/SukiSU LKM，并按模型重新生成 `ko_syms`。
+- `PGS/PGT/PGT20/ROL` 的 `cred_link` 是静态推导的 experimental trace 站点。
+- 除 WKL-125（复用 117 内核）外，其余 35 个 125 构建尚未真机验证。
+
 ## 已知限制
 
 - 98260 回收失败后不能立即重试；应用会保留已停放的 UAF 进程，必须重启设备。
-- 99491 真机 WKL-AN20 已用 SukiSU + `selinux_state-7` 验证全链；caps 的 Wacom 写仍可能 miss，miss 后可能延迟 panic，不要连续重试。
+- 99491 真机 WKL-AN20 已用 SukiSU + `selinux_state-7` 验证全链；caps 的 Wacom 写仍可能 miss，miss 后可能延迟 panic，不要连续重试。125 的 36 个构建只有静态适配记录，没有真机 root 证据。
 - root 只在本次启动中有效，重启后需要重新执行。
 - 不同系统版本、内核配置或分区布局可能使流程失效。
 - 当前没有永久化、bootloader 解锁或自动开机提权能力。

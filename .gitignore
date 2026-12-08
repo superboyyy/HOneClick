@@ -25,3 +25,8 @@ keystore.properties
 # Operating-system metadata
 .DS_Store
 Thumbs.db
+
+# Local release APKs and verification screenshots (publish via GitHub Releases)
+/*.apk
+/*.idsig
+/*.png

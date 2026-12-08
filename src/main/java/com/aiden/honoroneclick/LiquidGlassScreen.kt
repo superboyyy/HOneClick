@@ -58,6 +58,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -182,6 +183,8 @@ private fun glassPalette(dark: Boolean): GlassPalette = if (dark) {
 
 @Composable
 fun LiquidGlassScreen(state: UiState, actions: UiActions) {
+    val language = state.language
+    SideEffect { I18n.setLanguage(language) }
     val configuration = LocalConfiguration.current
     val dark = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
         Configuration.UI_MODE_NIGHT_YES
@@ -225,6 +228,7 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
             modifier = Modifier.fillMaxSize()
         )
 
+        key(language, state.managerKey) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -234,6 +238,9 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
         ) {
             item(key = "header") {
                 Header(palette)
+            }
+            item(key = "manager") {
+                ManagerBar(state, actions, backdrop, palette)
             }
             item(key = "device") {
                 DevicePanel(
@@ -259,11 +266,11 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
                     StepActionCard(
                         step = "01",
                         title = "SHIZUKU",
-                        value = state.shizukuState,
+                        value = I18n.t(state.shizukuState),
                         actionHint = when {
-                            state.shizukuReady -> "已就绪 · 点此刷新"
-                            state.shizukuTone == StatusTone.WARNING && state.shizukuState == "待授权" -> "点击授予权限 ›"
-                            else -> "启动或安装 ›"
+                            state.shizukuReady -> I18n.t("已就绪 · 点此刷新")
+                            state.shizukuTone == StatusTone.WARNING && state.shizukuState == "待授权" -> I18n.t("点击授予权限 ›")
+                            else -> I18n.t("启动或安装 ›")
                         },
                         tone = state.shizukuTone,
                         completed = state.shizukuReady,
@@ -275,12 +282,12 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
                     )
                     StepActionCard(
                         step = "02",
-                        title = BuildConfig.ROOT_MANAGER_NAME.uppercase(),
-                        value = state.kernelState,
+                        title = state.managerName.uppercase(),
+                        value = I18n.t(state.kernelState),
                         actionHint = if (state.managerInstalled || state.rootReady) {
-                            "打开管理器 ›"
+                            I18n.t("打开管理器 ›")
                         } else {
-                            "安装管理器 ›"
+                            I18n.t("安装管理器 ›")
                         },
                         tone = state.managerTone,
                         completed = state.managerInstalled || state.rootReady,
@@ -322,6 +329,7 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
             item(key = "footer") {
                 Footer(palette)
             }
+        }
         }
     }
 }
@@ -478,11 +486,92 @@ private fun Header(palette: GlassPalette) {
                 maxLines = 1
             )
             Text(
-                text = "酷安 @熠寻",
+                text = I18n.t("酷安 @熠寻"),
                 color = palette.muted,
                 fontSize = 12.sp,
                 letterSpacing = 0.2.sp,
                 modifier = Modifier.padding(top = 3.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ManagerBar(
+    state: UiState,
+    actions: UiActions,
+    backdrop: LayerBackdrop,
+    palette: GlassPalette
+) {
+    val specs = Managers.supported()
+    val hasExperimental = specs.any { it.experimental }
+    GlassCard(backdrop = backdrop, palette = palette) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Eyebrow(I18n.t("管理器"), palette.muted, Modifier.weight(1f))
+            Box(
+                Modifier
+                    .height(28.dp)
+                    .clip(CapsuleShape)
+                    .background(palette.innerFill)
+                    .border(1.dp, palette.innerBorder, CapsuleShape)
+                    .clickable(enabled = !state.busy, role = Role.Button) {
+                        actions.onToggleLanguage()
+                    }
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (state.language == AppLanguage.ZH) "EN" else "中文",
+                    color = palette.foreground,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            specs.forEach { spec ->
+                val selected = state.managerKey == spec.key
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(32.dp)
+                        .clip(CapsuleShape)
+                        .background(
+                            if (selected) palette.foreground.copy(alpha = 0.92f)
+                            else palette.innerFill
+                        )
+                        .border(
+                            1.dp,
+                            if (selected) Color.Transparent else palette.innerBorder,
+                            CapsuleShape
+                        )
+                        .clickable(enabled = !state.busy, role = Role.Button) {
+                            actions.onSelectManager(spec.key)
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = spec.displayName + if (spec.experimental) "*" else "",
+                        color = if (selected) {
+                            if (palette.dark) Color(0xFF060A09) else Color.White
+                        } else palette.foreground,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+        if (hasExperimental) {
+            Text(
+                text = I18n.t("* FinaSU 为实验性管理器"),
+                color = palette.muted,
+                fontSize = 10.sp,
+                modifier = Modifier.padding(top = 6.dp)
             )
         }
     }
@@ -497,12 +586,12 @@ private fun StatusPanel(
 ) {
     val accent = palette.colorFor(state.statusTone)
     val badgeText = when {
-        state.busy -> "执行中 · ${formatDuration(totalElapsedMs)}"
-        state.rootReady -> "已提权"
-        state.statusTone == StatusTone.ERROR -> "未完成"
-        state.statusTone == StatusTone.READY -> "已就绪"
-        state.shizukuState == "待授权" -> "待授权"
-        else -> "待连接"
+        state.busy -> I18n.t("执行中") + " · ${formatDuration(totalElapsedMs)}"
+        state.rootReady -> I18n.t("已提权")
+        state.statusTone == StatusTone.ERROR -> I18n.t("未完成")
+        state.statusTone == StatusTone.READY -> I18n.t("已就绪")
+        state.shizukuState == "待授权" -> I18n.t("待授权")
+        else -> I18n.t("待连接")
     }
 
     GlassCard(
@@ -514,7 +603,7 @@ private fun StatusPanel(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Eyebrow("系统状态", palette.muted, Modifier.weight(1f))
+            Eyebrow(I18n.t("系统状态"), palette.muted, Modifier.weight(1f))
             StatusBadge(
                 label = badgeText,
                 color = accent,
@@ -526,14 +615,14 @@ private fun StatusPanel(
         Spacer(Modifier.height(10.dp))
 
         Text(
-            text = state.statusTitle,
+            text = I18n.t(state.statusTitle),
             color = palette.foreground,
             fontSize = 23.sp,
             lineHeight = 28.sp,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = state.statusDetail,
+            text = I18n.t(state.statusDetail),
             color = palette.muted,
             fontSize = 13.sp,
             lineHeight = 19.sp,
@@ -563,7 +652,7 @@ private fun StatusPanel(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "屏幕已保持常亮 · 完整流程可能需要 10–30 分钟",
+                    text = I18n.t("屏幕已保持常亮 · 完整流程可能需要 10–30 分钟"),
                     color = palette.foreground.copy(alpha = 0.88f),
                     fontSize = 11.5.sp,
                     lineHeight = 16.sp
@@ -765,10 +854,10 @@ private fun PrimaryActionButton(
         else -> palette.foreground.copy(alpha = 0.14f)
     }
     val label = when {
-        state.busy -> "03 正在执行提权…"
-        state.rootReady -> "03 Root 已就绪 · 重新验收"
-        ready -> "03 开始提权"
-        else -> "03 开始提权（需先完成 01）"
+        state.busy -> I18n.t("03 正在执行提权…")
+        state.rootReady -> I18n.t("03 Root 已就绪 · 重新验收")
+        ready -> I18n.t("03 开始提权")
+        else -> I18n.t("03 开始提权（需先完成 01）")
     }
     val textColor = when {
         state.busy -> palette.foreground.copy(alpha = 0.64f)
@@ -869,7 +958,7 @@ private fun StageProgressPanel(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Eyebrow("执行进度", palette.muted, Modifier.weight(1f))
+            Eyebrow(I18n.t("执行进度"), palette.muted, Modifier.weight(1f))
             Text(
                 text = formatDuration(totalElapsedMs),
                 color = palette.muted,
@@ -938,7 +1027,7 @@ private fun StageProgressPanel(
                     }
 
                     Text(
-                        text = stage.title,
+                        text = I18n.t(stage.title),
                         color = if (stage.status == StageStatus.DONE) palette.muted else palette.foreground,
                         fontSize = 13.5.sp,
                         fontWeight = if (stage.status == StageStatus.DONE) FontWeight.Medium else FontWeight.Bold,
@@ -951,9 +1040,9 @@ private fun StageProgressPanel(
 
                     Text(
                         text = when (stage.status) {
-                            StageStatus.RUNNING -> "进行中 · ${formatDuration(durationMs)}"
+                            StageStatus.RUNNING -> I18n.t("进行中") + " · ${formatDuration(durationMs)}"
                             StageStatus.DONE -> formatDuration(durationMs)
-                            StageStatus.FAILED -> "失败 · ${formatDuration(durationMs)}"
+                            StageStatus.FAILED -> I18n.t("失败") + " · ${formatDuration(durationMs)}"
                         },
                         color = if (stage.status == StageStatus.DONE) palette.muted else stepColor,
                         fontFamily = FontFamily.Monospace,
@@ -1005,9 +1094,9 @@ private fun DevicePanel(
     }
 
     val matchBadgeText = when {
-        matched != null -> "内核已支持"
-        hasKernel -> "未验证内核"
-        else -> "待检测"
+        matched != null -> I18n.t("内核已支持")
+        hasKernel -> I18n.t("未验证内核")
+        else -> I18n.t("待检测")
     }
     val matchBadgeColor = when {
         matched != null -> palette.positive
@@ -1017,12 +1106,12 @@ private fun DevicePanel(
 
     val routeSummary = when (state.exploitChoice) {
         ExploitChoice.AUTO -> when {
-            matched != null -> "自动模式：已匹配当前内核，将优先使用 ${matched.preferredRoute.label}。"
-            hasKernel -> "自动模式：当前内核不在内置列表中，将尝试默认利用链。"
-            else -> "自动模式：连接 Shizuku 后按实际内核选择利用链。"
+            matched != null -> I18n.t("自动模式：已匹配当前内核，将优先使用 ${matched.preferredRoute.label}。", "Auto Mode: Current kernel matched; will prioritize ${matched.preferredRoute.label}.")
+            hasKernel -> I18n.t("自动模式：当前内核不在内置列表中，将尝试默认利用链。", "Auto Mode: Current kernel is not in the built-in list; will try the default exploit chain.")
+            else -> I18n.t("自动模式：连接 Shizuku 后按实际内核选择利用链。", "Auto Mode: Will select exploit chain based on actual kernel after connecting Shizuku.")
         }
-        ExploitChoice.CVE_99491 -> "已手动指定 99491 利用链。"
-        ExploitChoice.CVE_98260 -> "已手动指定 98260 利用链。"
+        ExploitChoice.CVE_99491 -> I18n.t("已手动指定 99491 利用链。")
+        ExploitChoice.CVE_98260 -> I18n.t("已手动指定 98260 利用链。")
     }
 
     GlassCard(
@@ -1033,7 +1122,7 @@ private fun DevicePanel(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Eyebrow("设备与利用链", palette.muted, Modifier.weight(1f))
+            Eyebrow(I18n.t("设备与利用链"), palette.muted, Modifier.weight(1f))
             StatusBadge(
                 label = matchBadgeText,
                 color = matchBadgeColor,
@@ -1077,7 +1166,7 @@ private fun DevicePanel(
                 .border(1.dp, palette.innerBorder, InnerShape)
                 .clickable(enabled = hasKernel, role = Role.Button) {
                     copyToClipboard(context, "kernel", state.currentKernel)
-                    Toast.makeText(context, "已复制当前内核版本", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, I18n.t("已复制当前内核版本"), Toast.LENGTH_SHORT).show()
                 }
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
@@ -1086,7 +1175,7 @@ private fun DevicePanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "当前内核",
+                    text = I18n.t("当前内核"),
                     color = palette.muted,
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1094,14 +1183,14 @@ private fun DevicePanel(
                 )
                 if (hasKernel) {
                     Text(
-                        text = "点按复制",
+                        text = I18n.t("点按复制"),
                         color = palette.subtle,
                         fontSize = 10.5.sp
                     )
                 }
             }
             Text(
-                text = state.currentKernel.ifBlank { "等待读取 uname -r" },
+                text = state.currentKernel.ifBlank { I18n.t("等待读取 uname -r") },
                 color = palette.foreground,
                 fontSize = 11.sp,
                 lineHeight = 16.sp,
@@ -1115,14 +1204,14 @@ private fun DevicePanel(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "可用链",
+                        text = I18n.t("可用链"),
                         color = palette.muted,
                         fontSize = 10.5.sp
                     )
                     matched.routes.forEach { route ->
                         KernelTag(
                             label = if (route == matched.preferredRoute && matched.routes.size > 1) {
-                                "${route.label} · 推荐"
+                                "${route.label} · ${I18n.t("推荐")}"
                             } else {
                                 route.label
                             },
@@ -1136,7 +1225,7 @@ private fun DevicePanel(
         }
 
         Spacer(Modifier.height(14.dp))
-        Eyebrow("漏洞利用", palette.muted)
+        Eyebrow(I18n.t("漏洞利用"), palette.muted)
         Row(
             Modifier.fillMaxWidth().padding(top = 9.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1178,12 +1267,12 @@ private fun DevicePanel(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Eyebrow(
-                text = "已验证内核（${SupportedKernels.entries.size}）",
+                text = I18n.t("支持的内核") + " (" + SupportedKernels.entries.size + ")",
                 color = palette.muted,
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = if (kernelsExpanded) "收起" else "展开查看",
+                text = if (kernelsExpanded) I18n.t("收起") else I18n.t("展开查看"),
                 color = palette.foreground.copy(alpha = 0.78f),
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.SemiBold
@@ -1251,7 +1340,7 @@ private fun RouteChip(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = if (incompatible) "$label · 不适用" else label,
+            text = if (incompatible) "${I18n.t(label)} · ${I18n.t("不适用")}" else I18n.t(label),
             color = textColor,
             fontSize = if (incompatible) 11.sp else 12.5.sp,
             fontWeight = FontWeight.Bold,
@@ -1314,10 +1403,10 @@ private fun KernelRow(
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = spec.version,
+                text = spec.version.replace("-", "-\u200B"),
                 color = palette.foreground,
-                fontSize = 10.5.sp,
-                lineHeight = 15.sp,
+                fontSize = 9.5.sp,
+                lineHeight = 13.sp,
                 fontFamily = FontFamily.Monospace
             )
             Row(
@@ -1327,7 +1416,7 @@ private fun KernelRow(
             ) {
                 if (isCurrentDevice) {
                     KernelTag(
-                        label = "当前设备",
+                        label = I18n.t("当前设备"),
                         highlighted = true,
                         accent = palette.positive,
                         palette = palette
@@ -1416,10 +1505,10 @@ private fun LogPanel(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Eyebrow("运行日志", palette.muted, Modifier.weight(1f))
+            Eyebrow(I18n.t("运行日志"), palette.muted, Modifier.weight(1f))
             if (state.errorCount > 0) {
                 ActionPill(
-                    label = if (errorsOnly) "全部" else "错误 ${state.errorCount}",
+                    label = if (errorsOnly) I18n.t("全部") else I18n.t("错误") + " ${state.errorCount}",
                     color = if (errorsOnly) palette.foreground else palette.danger,
                     palette = palette
                 ) { errorsOnly = !errorsOnly }
@@ -1427,7 +1516,7 @@ private fun LogPanel(
             }
             if (displayed.isNotEmpty()) {
                 ActionPill(
-                    label = if (copied) "已复制" else "复制",
+                    label = if (copied) I18n.t("已复制") else I18n.t("复制"),
                     color = if (copied) palette.positive else palette.foreground,
                     palette = palette
                 ) {
@@ -1437,13 +1526,13 @@ private fun LogPanel(
                 }
                 Spacer(Modifier.width(6.dp))
                 ActionPill(
-                    label = if (expanded) "收起" else "展开",
+                    label = if (expanded) I18n.t("收起") else I18n.t("展开"),
                     color = palette.muted,
                     palette = palette
                 ) { expanded = !expanded }
                 Spacer(Modifier.width(6.dp))
                 ActionPill(
-                    label = "清空",
+                    label = I18n.t("清空"),
                     color = palette.muted,
                     palette = palette,
                     onClick = actions::onClearLogs
@@ -1467,7 +1556,7 @@ private fun LogPanel(
         ) {
             if (displayed.isEmpty()) {
                 Text(
-                    text = if (errorsOnly) "暂无错误日志" else "等待执行，运行记录与错误信息会实时显示在这里",
+                    text = if (errorsOnly) I18n.t("暂无错误日志") else I18n.t("等待执行，运行记录与错误信息会实时显示在这里"),
                     color = palette.muted,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.5.sp,
@@ -1530,7 +1619,7 @@ private fun Footer(palette: GlassPalette) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "仅用于个人设备的安全研究，请勿用于非法用途",
+            text = I18n.t("仅用于个人设备的安全研究，请勿用于非法用途"),
             color = palette.muted,
             fontSize = 11.sp,
             lineHeight = 17.sp,
@@ -1538,7 +1627,7 @@ private fun Footer(palette: GlassPalette) {
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            text = "使用本应用可能存在风险，请自行评估并承担相应风险",
+            text = I18n.t("使用本应用可能存在风险，请自行评估并承担相应风险"),
             color = palette.muted,
             fontSize = 11.sp,
             lineHeight = 17.sp,

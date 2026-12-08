@@ -18,6 +18,12 @@ This file records the known origin and redistribution status of embedded binarie
 | `src/sukisu/assets/SukiSUManager.apk` | SukiSU Ultra `v4.3.0-r2`, version code `41150`, official release SHA-256 verified | GPL-3.0; upstream source available | SukiSU flavor only |
 | `src/sukisu/assets/ksud` | SukiSU Ultra `v4.3.0-r2` aarch64 userspace, official release SHA-256 verified | GPL-3.0 | SukiSU flavor only |
 | `src/sukisu/assets/sukisu-template-*.ko` | Official SukiSU Android17-6.18 LKM with flavor-specific vermagic; undefined symbols patched at runtime | GPL-2.0 kernel component | SukiSU flavor only |
+| `src/multi/assets/managers/kernelsu/*` | Mirror of the bundled KernelSU manager, ksud, and per-KMI KernelSU LKM/symbol assets | Same status as the `src/kernelsu/assets/` rows above | Multi flavor; release blockers remain |
+| `src/multi/assets/managers/sukisu/*` | Mirror of the bundled SukiSU manager, ksud, and per-KMI SukiSU LKM/symbol assets | Same status as the `src/sukisu/assets/` rows above | Multi flavor; release blockers remain |
+| `src/multi/assets/managers/finasu/manager.apk` | FinaSU `me.yuki.fina`, version code `33244`, versionName `v1.8.2`; imported from `Denver3D/HOneClick-FinaSU` | Upstream FinaSU source/license not verified | Experimental only; do not publish until provenance review |
+| `src/multi/assets/managers/finasu/ksud` | FinaSU aarch64 userspace bundled with the same fork | Upstream source/license not verified | Experimental only |
+| `src/multi/assets/managers/finasu/legacy/*.ko` | FinaSU 6.18 LKM templates from the same fork | GPL-2.0 kernel component; matching source not in this tree | Experimental only |
+| `src/multi/assets/managers/finasu/lkm/*`, `syms/*` | KernelSU-compatible per-KMI assets used for FinaSU non-6.18 coverage | Same as KernelSU rows | Experimental only |
 | `src/sukisu/assets/ko_syms-sukisu117.txt` | Filtered 117 kernel symbol subset for `ko_patch` + SukiSU LKM | Derived from 117 Honor firmware kernel symbol data | SukiSU flavor only; release blocker |
 | `native/ksu_grant.c`, `assets/ksu_grant` | Project implementation of the KernelSU root-fd bootstrap | Project MIT | Rebuild with `scripts/build-ksu-grant.sh`; output hash verified |
 | `native/cve99491/*`, `assets/exp117`, `assets/ko_patch` | 99491 117 port and on-device LKM patcher (`native/cve99491/`); source included | `ko_patch.c` GPL-2.0-only (ported from `woshigenm`); `exp117.c` upstream research port requires review | Personal research only; rebuild with `scripts/build-cve99491.sh` |

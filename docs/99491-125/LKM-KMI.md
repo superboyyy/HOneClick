@@ -1,0 +1,66 @@
+# 125 构建的 KMI / LKM / ko_syms 重建
+
+旧 125 资产 `ksu-template-125.ko` / `sukisu-template-125.ko` 是 6.18 构建，只改了 vermagic，不能用于 5.15/6.1/6.6。这里改用官方按 KMI 构建的 LKM，并为每个模型重新生成 ko_syms。
+
+> 注意：`src/kernelsu/assets/ksu-template-125.ko` 和 `src/sukisu/assets/sukisu-template-125.ko` 仍是 6.18 资产，只适用于 BRM/WKL；其他 KMI 请使用 `lkm/patched/<manager>/<label>.ko`。
+
+## 模板来源
+
+- KernelSU `v3.3.1`：`lkm-aarch64-<kmi>_kernelsu.ko`
+- SukiSU-Ultra `v3.0.0`：`lkm-aarch64-<kmi>_kernelsu.ko`
+
+| KMI | 构建数 | KernelSU 模板 | SukiSU 模板 | KSU 符号 | SukiSU 符号 |
+|---|---:|---|---|---:|---:|
+| `android13-5.15` | 4 | `lkm/ksu/android13-5.15.ko` | `lkm/sukisu/android13-5.15.ko` | 229 | 263 |
+| `android14-6.1` | 7 | `lkm/ksu/android14-6.1.ko` | `lkm/sukisu/android14-6.1.ko` | 226 | 261 |
+| `android15-6.6` | 12 | `lkm/ksu/android15-6.6.ko` | `lkm/sukisu/android15-6.6.ko` | 225 | 259 |
+| `android16-6.12` | 11 | `lkm/ksu/android16-6.12.ko` | `lkm/sukisu/android16-6.12.ko` | 225 | 259 |
+| `android17-6.18` | 2 | `lkm/ksu/android17-6.18.ko` | `lkm/sukisu/android17-6.18.ko` | 225 | 259 |
+
+## 每模型产物
+
+- `lkm/patched/ksu/<label>.ko`、`lkm/patched/sukisu/<label>.ko`：vermagic 已改为该模型 `kernel_release`。
+- `ko_syms/ksu/<label>.txt`、`ko_syms/sukisu/<label>.txt`：从该模型恢复的 vmlinux 符号表解析 LKM 的 undefined 符号。
+- `lkm/MANIFEST.json`：模板、解析数、缺失项、fallback 的机器可读记录。
+
+## 校验
+
+```text
+$ python3 research/99491-125/verify_lkm.py
+... 72 行 PASS ...
+checked=36 ok=True
+```
+
+- 36 个模型 × 2 个管理器 = 72 个 `.ko` 全部 vermagic 匹配；ko_syms 行数与解析数一致。
+- 33 个构建 0 缺失符号。
+
+## 例外：PGS / PGT / PGT20
+
+这三个 5.15 内核只有 `__ubsan_handle_cfi_check_fail`，而官方 5.15 LKM 引用 `__ubsan_handle_cfi_check_fail_abort`。两者原型相同，生成 ko_syms 时做显式 fallback：
+
+```text
+__ubsan_handle_cfi_check_fail_abort -> __ubsan_handle_cfi_check_fail
+```
+
+这是 compatibility shim，不是真机验证；如果 CFI 检查真的失败，行为从 abort 变为非 abort 报告。
+
+## 未验证
+
+- 没有真机：未验证 LKM 能否在 Honor 内核上加载、ksud 能否安装、SU 是否可用。
+- 未验证 5.15/6.1/6.6 的 `CONFIG_MODVERSIONS` CRC 是否与官方 GKI LKM 的 `__versions` 完全一致；`ko_patch` 只处理符号地址，不验证 CRC。
+- 不能声明任何机型 root。
+
+## 模板 SHA256
+
+| 文件 | SHA256 |
+|---|---|
+| `research/99491-125/lkm/ksu/android13-5.15.ko` | `70da6b2b93329441b81d18581671ff4e0580984630095bc155b295d07e9802fd` |
+| `research/99491-125/lkm/ksu/android14-6.1.ko` | `27d45be86a68e03aa9d8e103fe229c66245f5c3ddccd236e52272131ad156f0e` |
+| `research/99491-125/lkm/ksu/android15-6.6.ko` | `e57ce23de951be6b0dee5030f6724322fed126aa4af71828994437bfb0bb61ad` |
+| `research/99491-125/lkm/ksu/android16-6.12.ko` | `7e25d68419d08535d35e3630d9f0ff1a08e97a7026d36e878991eecb13554d9f` |
+| `research/99491-125/lkm/ksu/android17-6.18.ko` | `d848bcbeb3f4daffeea4b2ad2d70aac8f79211ce9f15f200dd87c7b8d68ebe30` |
+| `research/99491-125/lkm/sukisu/android13-5.15.ko` | `d28d9aef604af9d50a74aa04a8651bf46ed9b2d3ef78a4cddbf7b631a773bb3f` |
+| `research/99491-125/lkm/sukisu/android14-6.1.ko` | `73748b0b87a674b9384181c52bb38619e9298fee77ca77974b6df1e5f75d095f` |
+| `research/99491-125/lkm/sukisu/android15-6.6.ko` | `e95d40f51d5a6aa59f5321a39e704240569c6bd167131a052678a4871984ec3e` |
+| `research/99491-125/lkm/sukisu/android16-6.12.ko` | `9a9e9288c073a0336143b920356f4f8fce4b1615bd053034782bc99bb57929cb` |
+| `research/99491-125/lkm/sukisu/android17-6.18.ko` | `823a82a7a40c46ef3ff19fa3ec58356af794a149399cece09c93ab0ae97d48a2` |

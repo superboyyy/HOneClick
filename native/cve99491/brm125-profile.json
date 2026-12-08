@@ -1,0 +1,32 @@
+{
+  "id": "honor-6.18.21-brm125",
+  "kernel": "6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k",
+  "timer_link": "0xffffffc0803e36dc",
+  "cred_link": "0xffffffc080157860",
+  "slide_site_low": "0x1e36dc",
+  "selinux_link": "0xffffffc08299a6f0",
+  "avc_link": "0xffffffc08022c23c",
+  "user_ns": "0xffffffc0827110e0",
+  "root_user": "0xffffffc082711390",
+  "groups": "0xffffffc082712a48",
+  "ucounts": "0xffffffc082712f08",
+  "kitimer_size": 384,
+  "kitimer_node": 224,
+  "task_cred": 2312,
+  "cred_size": 184,
+  "slab_objects": 21,
+  "slab_pages": 2,
+  "task_size": 5248,
+  "module_asset": "ksu-template-125.ko",
+  "symbols_asset": "syms-brm125.txt",
+  "vulnerable": true,
+  "audit": {
+    "kernel_release": "6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k",
+    "package": "v964269",
+    "kallsyms": 144385,
+    "btf_base": "0x1b50000",
+    "wacom_remove_shared_data": "0xffffffc080fc9334",
+    "input_event_dispose": "0xffffffc080e25684",
+    "avc_node_cachep": "0xffffffc081a8cad0"
+  }
+}
