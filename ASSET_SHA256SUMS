@@ -230,8 +230,8 @@ a747985fbf647d49cb2be838a37a37b4849d3f11930c5bd7533b7aed91acc8e3  assets/exp9923
 c2ea0b5c73dcf7ef6d7f404aa09150ce233c89806734f0c88ece548902b7e44f  assets/99235/profiles/PGS-125.profile
 c0f7ee70d2d9cc8f7d3693d13360d1783efd5d73cbe4db3c24c8a51789167872  assets/99235/profiles/ELI-125.profile
 3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04  assets/licenses/MPL-2.0.txt
-761e288e6c69da4cc9511c0a4efe90d481c7cc929b8eaef30e3a05b7becfd388  src/kernelsu/assets/lkm/PGS-125-pgoff.ko
-73b35cf201bda6baa973fae23c1b82f53b34e860262b4527a55ccb4d8774a0d9  src/sukisu/assets/lkm/PGS-125-pgoff.ko
-761e288e6c69da4cc9511c0a4efe90d481c7cc929b8eaef30e3a05b7becfd388  src/multi/assets/managers/kernelsu/lkm/PGS-125-pgoff.ko
-761e288e6c69da4cc9511c0a4efe90d481c7cc929b8eaef30e3a05b7becfd388  src/multi/assets/managers/finasu/lkm/PGS-125-pgoff.ko
-73b35cf201bda6baa973fae23c1b82f53b34e860262b4527a55ccb4d8774a0d9  src/multi/assets/managers/sukisu/lkm/PGS-125-pgoff.ko
+192131efb8ee20194ebad09f0af82bbfd153a109be3c8fb82cb6c413650216c6  src/kernelsu/assets/lkm/PGS-125-pgoff.ko
+a87fd273bb681f3f2b42cdf3dd0b9025bd027f994f156b4d593b153dc82235df  src/sukisu/assets/lkm/PGS-125-pgoff.ko
+192131efb8ee20194ebad09f0af82bbfd153a109be3c8fb82cb6c413650216c6  src/multi/assets/managers/kernelsu/lkm/PGS-125-pgoff.ko
+192131efb8ee20194ebad09f0af82bbfd153a109be3c8fb82cb6c413650216c6  src/multi/assets/managers/finasu/lkm/PGS-125-pgoff.ko
+a87fd273bb681f3f2b42cdf3dd0b9025bd027f994f156b4d593b153dc82235df  src/multi/assets/managers/sukisu/lkm/PGS-125-pgoff.ko
