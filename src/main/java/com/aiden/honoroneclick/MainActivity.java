@@ -1313,7 +1313,8 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         if (buildLabel.isEmpty())
             throw new IllegalStateException("99491 slide 资产配置缺失：" + kernel);
         String symsAsset = manager.getSymsDir() + "/" + buildLabel + ".txt";
-        String lkmAsset = manager.getLkmDir() + "/" + buildLabel + "-pgoff.ko";
+        String lkmAsset = manager.getLkmDir() + "/" + buildLabel
+                + (spec.getLkmPatched() ? "-pgoff.ko" : ".ko");
         stageAsset("exp99235", WORK + "/exp99235", "755");
         stageAsset(spec.getProfileAsset(), WORK + "/profile-99235", "644");
         stageAsset(spec.getExpAsset(), WORK + "/exp125", "755");
@@ -1326,7 +1327,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         logImportantLines(slideOut, "");
         long slide = parseCve99235Slide(slideOut);
         if (slide < 0)
-            throw new IllegalStateException("PGS 99491 slide 泄漏失败，无法启动 99235");
+            throw new IllegalStateException("99491 slide 泄漏失败，无法启动 99235");
         log("99235 slide=0x" + Long.toHexString(slide));
 
         stage("补丁 " + manager.getDisplayName() + " 模块");

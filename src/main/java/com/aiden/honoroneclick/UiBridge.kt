@@ -206,7 +206,8 @@ data class SupportedKernelSpec(
     val expName: String = "exp117",
     val symsName: String = "ko_syms-117.txt",
     val lkmName: String = "ksu-template-117.ko",
-    val profileAsset: String = ""
+    val profileAsset: String = "",
+    val lkmPatched: Boolean = false
 )
 
 object SupportedKernels {
@@ -233,14 +234,15 @@ object SupportedKernels {
         SupportedKernelSpec(
             index = 4,
             version = "5.15.194-android13-8-00038-g853eb7b6b965-ab15936612",
-            routes = listOf(ExploitChoice.CVE_99491),
-            preferredRoute = ExploitChoice.CVE_99491,
+            routes = listOf(ExploitChoice.CVE_99235),
+            preferredRoute = ExploitChoice.CVE_99235,
             expAsset = "exp/ELI-125",
             symsAsset = "syms/ELI-125.txt",
             lkmAsset = "lkm/ELI-125.ko",
             expName = "exp125",
             symsName = "ko_syms-125.txt",
-            lkmName = "ksu-template-125.ko"
+            lkmName = "ksu-template-125.ko",
+            profileAsset = "99235/profiles/ELI-125.profile"
         ),
         SupportedKernelSpec(
             index = 5,
@@ -253,7 +255,8 @@ object SupportedKernels {
             expName = "exp125",
             symsName = "ko_syms-125.txt",
             lkmName = "ksu-template-125.ko",
-            profileAsset = "99235/profiles/PGS-125.profile"
+            profileAsset = "99235/profiles/PGS-125.profile",
+            lkmPatched = true
         ),
         SupportedKernelSpec(
             index = 5,

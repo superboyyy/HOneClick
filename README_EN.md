@@ -23,19 +23,19 @@ HOneClick is an experimental temporary-root and security-research tool for Honor
 >
 > | # | Kernel | Route |
 > | --- | --- | --- |
-> | 1 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99491 |
+> | 1 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99235 |
 > | 2 | `5.15.194-android13-8-gd1cdcc28f0f7` | 99235 |
 >
-> The PGS 99235 route first uses the 99491 `--stage slide` leak to obtain the KASLR slide, then runs the 99235 credential chain.
+> Both 99235 routes first use the matching 99491 exp `--stage slide` leak to obtain the KASLR slide, then run the 99235 credential chain.
 
-The table below is the 17-entry main-branch list; this branch enables ELI from it and adds the PGS 99235 entry:
+The table below is the 17-entry main-branch list; this branch enables ELI and PGS, both through 99235:
 
 | # | Kernel | Route |
 | --- | --- | --- |
 | 1 | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | 99491 / 98260 |
 | 2 | `6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` | 98260 |
 | 3 | `6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` | 98260 |
-| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99491 |
+| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99235 |
 | 5 | `6.1.157-android14-11-g0587e0ec075e` | 99491 |
 | 6 | `6.1.157-android14-11-g17aaa32c57d4` | 99491 |
 | 7 | `6.1.157-android14-11-g2089e0a5e930` | 99491 |
