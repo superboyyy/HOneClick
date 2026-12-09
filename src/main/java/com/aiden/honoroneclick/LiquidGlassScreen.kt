@@ -1258,6 +1258,7 @@ private fun DevicePanel(
         }
         ExploitChoice.CVE_99491 -> I18n.t("已手动指定 99491 利用链。")
         ExploitChoice.CVE_98260 -> I18n.t("已手动指定 98260 利用链。")
+        ExploitChoice.CVE_99235 -> I18n.t("已手动指定 99235 利用链。")
     }
 
     GlassCard(

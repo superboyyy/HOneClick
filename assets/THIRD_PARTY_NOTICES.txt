@@ -50,3 +50,10 @@ associated with tested Honor firmware. No open-source license has been establish
 Full GPL-3.0 and Apache-2.0 texts are bundled under assets/licenses/.
 Per-asset provenance is included in the project source repository under
 THIRD_PARTY_NOTICES.md and ASSET_PROVENANCE.md.
+
+CVE-2026-99235 research code
+https://github.com/Aoki-Shinshi/CVE-2026-99235
+Baseline commit 42e0a5fa958e55026d0e2f25d75468578fb3e8f3
+Licensed under the Mozilla Public License 2.0 (MPL-2.0).
+Embedded binary: assets/exp99235 (modified for HOneClick 5.15.194 ELI/PGS).
+Source and modification notes: research/99235-adapt/ in the HOneClick tree.

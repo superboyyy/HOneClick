@@ -30,3 +30,6 @@ Thumbs.db
 /*.apk
 /*.idsig
 /*.png
+
+# Local verification screenshots
+screenshots/

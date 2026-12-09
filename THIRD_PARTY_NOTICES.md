@@ -74,3 +74,11 @@ Honor kernels, and its undefined symbols are resolved at runtime by HOneClick.
 `assets/syms.txt`, `assets/syms-115.txt`, and `assets/syms-117.txt` are derived from kernel symbol information associated with the tested Honor firmware. No open-source license has been established for that vendor-derived data. They must not be represented as MIT-licensed project source.
 
 See [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md) for the per-file review status.
+
+## CVE-2026-99235 research code
+
+- Upstream: <https://github.com/Aoki-Shinshi/CVE-2026-99235>
+- Baseline: `42e0a5fa958e55026d0e2f25d75468578fb3e8f3`
+- License: Mozilla Public License 2.0 (MPL-2.0)
+- Embedded binary: `assets/exp99235` (modified for HOneClick 5.15.194 ELI/PGS)
+- Modification notes and reproduction: `research/99235-adapt/`

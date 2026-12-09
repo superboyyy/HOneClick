@@ -19,9 +19,16 @@ HOneClick is an experimental temporary-root and security-research tool for Honor
 
 ## Supported Kernels
 
-> 2.1 Alpha 3 dedicated test build: only the `5.15.194` entry is enabled at runtime. The other bundled entries are filtered out and do not count as supported.
+> 2.1 Alpha 3 dedicated test build: only two `5.15.194` entries are enabled at runtime. The other bundled entries are filtered out.
+>
+> | # | Kernel | Route |
+> | --- | --- | --- |
+> | 1 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99491 |
+> | 2 | `5.15.194-android13-8-gd1cdcc28f0f7` | 99235 |
+>
+> The PGS 99235 route first uses the 99491 `--stage slide` leak to obtain the KASLR slide, then runs the 99235 credential chain.
 
-The app ships the following 17 supported kernel entries. The full version must match `uname -r` exactly:
+The table below is the 17-entry main-branch list; this branch enables ELI from it and adds the PGS 99235 entry:
 
 | # | Kernel | Route |
 | --- | --- | --- |

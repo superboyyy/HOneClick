@@ -191,7 +191,8 @@ data class UiText(val key: String, val args: List<String> = emptyList()) {
 enum class ExploitChoice(val label: String) {
     AUTO("自动"),
     CVE_99491("99491"),
-    CVE_98260("98260")
+    CVE_98260("98260"),
+    CVE_99235("99235")
 }
 
 data class SupportedKernelSpec(
@@ -204,7 +205,8 @@ data class SupportedKernelSpec(
     val lkmAsset: String = "",
     val expName: String = "exp117",
     val symsName: String = "ko_syms-117.txt",
-    val lkmName: String = "ksu-template-117.ko"
+    val lkmName: String = "ksu-template-117.ko",
+    val profileAsset: String = ""
 )
 
 object SupportedKernels {
@@ -239,6 +241,19 @@ object SupportedKernels {
             expName = "exp125",
             symsName = "ko_syms-125.txt",
             lkmName = "ksu-template-125.ko"
+        ),
+        SupportedKernelSpec(
+            index = 5,
+            version = "5.15.194-android13-8-gd1cdcc28f0f7",
+            routes = listOf(ExploitChoice.CVE_99235),
+            preferredRoute = ExploitChoice.CVE_99235,
+            expAsset = "exp/PGS-125",
+            symsAsset = "syms/PGS-125.txt",
+            lkmAsset = "lkm/PGS-125-pgoff.ko",
+            expName = "exp125",
+            symsName = "ko_syms-125.txt",
+            lkmName = "ksu-template-125.ko",
+            profileAsset = "99235/profiles/PGS-125.profile"
         ),
         SupportedKernelSpec(
             index = 5,
