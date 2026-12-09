@@ -22,8 +22,8 @@ android {
         applicationId = "com.aiden.honeclick"
         minSdk = 29
         targetSdk = 35
-        versionCode = 66
-        versionName = "2.1-beta"
+        versionCode = 67
+        versionName = "2.1 Beta 2"
     }
 
     compileOptions {
