@@ -28,7 +28,7 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 ## 功能
 
 1. 安装并连接 Shizuku。
-2. 选择并安装 SukiSU / KernelSU / FinaSU 管理器（默认 SukiSU；FinaSU 为实验性）。
+2. 在 `02` 步骤卡内选择并安装 SukiSU / KernelSU / FinaSU 管理器（默认 SukiSU；FinaSU 为实验性）。
 3. 读取设备与完整内核指纹；内核必须精确命中内置支持列表，否则禁止启动提权。
 4. AUTO：117 选择 CVE-2026-99491，109/115 选择 CVE-2026-98260；可手动切换。
 5. 98260 根据实际 `uname -r` 自动加载匹配的地址、KASLR 泄漏点与模块符号表；99491 在 117 上使用固定目标 `selinux_state-7` + pwn 进程内 SukiSU `ko_patch`。
@@ -44,7 +44,7 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 2. 打开无线调试和 Shizuku 服务。
 3. 安装并打开 HOneClick。
 4. 点击 `01 SHIZUKU` 步骤卡并在 Shizuku 中完成授权。
-5. 在顶部“管理器”选择 SukiSU / KernelSU / FinaSU，再点击 `02` 步骤卡安装对应管理器；安装完成后无需操作，返回本应用即可自动识别。
+5. 在 `02` 步骤卡内选择 SukiSU / KernelSU / FinaSU，再点右侧“安装管理器”；安装完成后无需操作，返回本应用即可自动识别。
 6. 点击 `03 开始提权`（执行期间应用会自动保持屏幕常亮）。
 7. root 完成后应用会停留在当前页面，`03` 按钮变为“提权成功，请执行 04 软重启。”；也可以点 `02` 打开所选管理器按需授权。软重启只重启 Android 用户态，不卸载内核模块；应用会关闭，重新打开后会重新检测已加载的 root 模块。
 
@@ -152,7 +152,7 @@ python3 scripts/verify-manager-assets.py
 
 ### 中 / 英文切换
 
-应用顶部管理器栏右侧有 `EN` / `中文` 切换按钮；选择会持久化。当前 UI 文案已覆盖主要状态、步骤、路由和日志；动态错误日志中仍可能保留中文片段。
+页面右上角有 `EN` / `中文` 切换按钮；选择会持久化。当前 UI 文案已覆盖主要状态、步骤、路由和日志；动态错误日志中仍可能保留中文片段。
 
 ### SukiSU Ultra 命令行版本
 

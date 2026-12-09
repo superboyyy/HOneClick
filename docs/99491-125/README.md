@@ -39,7 +39,7 @@ HOneClick-2.1-beta-KernelSU.apk (KernelSU, com.aiden.honeclick.kernelsu, version
 
 当前 feature 分支在 2.1-beta 基础上增加了：
 
-- `multi` flavor：同一 APK 内置 SukiSU / KernelSU / FinaSU，应用内切换
+- `multi` flavor：同一 APK 内置 SukiSU / KernelSU / FinaSU，管理器选择位于 02 步骤卡，页面右上角切换中/英文
 - FinaSU 为实验性：109/115/117 legacy 路径使用 FinaSU 模板，125/逐 KMI 路径复用 KernelSU 兼容 LKM
 - 中文 / English 切换，选择持久化
 - 03 完成后停留在应用内，不自动跳转管理器；03 按钮变为提醒“提权成功，请执行 04 软重启。”（重启 Android 系统服务，不卸载内核模块）
