@@ -323,10 +323,8 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         new Thread(() -> {
             try {
                 String out = shell(
-                        "timeout 60 /system/bin/su -c '"
-                                + "if [ -x /data/adb/ksud ]; then "
-                                + "/data/adb/ksud soft-reboot; "
-                                + "else setprop ctl.restart zygote; fi' 2>&1");
+                        "timeout 60 /system/bin/su -c "
+                                + "'/data/adb/ksud soft-reboot' 2>&1");
                 String trimmed = out.trim();
                 String lower = trimmed.toLowerCase();
                 if (lower.contains("permission denied") || lower.contains("not found")
