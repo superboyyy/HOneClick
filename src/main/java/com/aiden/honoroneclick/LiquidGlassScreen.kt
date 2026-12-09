@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -67,6 +69,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -75,8 +78,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -86,9 +91,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.core.view.WindowCompat
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -256,7 +264,12 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
                 )
             }
             item(key = "steps") {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     StepActionCard(
                         step = "01",
                         title = "SHIZUKU",
@@ -271,14 +284,19 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
                         enabled = !state.busy,
                         backdrop = backdrop,
                         palette = palette,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                         onClick = actions::onConnectShizuku
                     )
                     ManagerStepCard(
                         state = state,
                         actions = actions,
                         backdrop = backdrop,
-                        palette = palette
+                        palette = palette,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
                     )
                 }
             }
@@ -290,12 +308,14 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
                     onClick = actions::onStartRoot
                 )
             }
-            item(key = "soft_reboot") {
-                SoftRebootButton(
-                    state = state,
-                    actions = actions,
-                    palette = palette
-                )
+            if (state.softRebootPending && state.rootReady) {
+                item(key = "soft_reboot") {
+                    SoftRebootButton(
+                        state = state,
+                        actions = actions,
+                        palette = palette
+                    )
+                }
             }
             if (state.stages.isNotEmpty()) {
                 item(key = "stages") {
@@ -510,30 +530,58 @@ private fun Header(
 }
 
 @Composable
-private fun ManagerStepCard(
-    state: UiState,
-    actions: UiActions,
+private fun StepActionCard(
+    step: String,
+    title: String,
+    value: String,
+    actionHint: String,
+    tone: StatusTone,
+    completed: Boolean,
+    enabled: Boolean,
     backdrop: LayerBackdrop,
-    palette: GlassPalette
+    palette: GlassPalette,
+    modifier: Modifier,
+    onClick: () -> Unit
 ) {
-    val specs = Managers.supported()
-    val hasExperimental = specs.any { it.experimental }
-    val completed = state.managerInstalled || state.rootReady
-    val accent = palette.colorFor(state.managerTone)
-    val actionHint = if (completed) {
-        I18n.t("打开管理器 ›")
-    } else {
-        I18n.t("安装管理器 ›")
-    }
-    val valueColor = when (state.managerTone) {
-        StatusTone.WARNING, StatusTone.ERROR, StatusTone.RUNNING -> accent
-        else -> palette.foreground
-    }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.975f else 1f,
+        animationSpec = tween(120),
+        label = "stepScale"
+    )
+    val accent = palette.colorFor(tone)
 
-    GlassCard(backdrop = backdrop, palette = palette) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Column(
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .alpha(if (enabled) 1f else 0.58f)
+            .liquidGlass(
+                backdrop = backdrop,
+                palette = palette,
+                shape = CardShape,
+                elevated = false
+            )
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick
+            )
+            .padding(horizontal = 15.dp, vertical = 14.dp)
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
-                text = "02",
+                text = step,
                 color = palette.muted,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
@@ -545,7 +593,7 @@ private fun ManagerStepCard(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = state.managerName.uppercase(),
+                text = title,
                 color = palette.muted,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
@@ -570,87 +618,222 @@ private fun ManagerStepCard(
         }
 
         Spacer(Modifier.height(9.dp))
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            specs.forEach { spec ->
-                val selected = state.managerKey == spec.key
-                Box(
+
+        val valueColor = when (tone) {
+            StatusTone.WARNING, StatusTone.ERROR, StatusTone.RUNNING -> accent
+            else -> palette.foreground
+        }
+        Text(
+            text = value,
+            color = valueColor,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = actionHint,
+            color = palette.muted,
+            fontSize = 11.5.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }
+}
+
+@Composable
+private fun ManagerStepCard(
+    state: UiState,
+    actions: UiActions,
+    backdrop: LayerBackdrop,
+    palette: GlassPalette,
+    modifier: Modifier = Modifier
+) {
+    val specs = Managers.supported()
+    val completed = state.managerInstalled || state.rootReady
+    val accent = palette.colorFor(state.managerTone)
+    val actionHint = if (completed) {
+        I18n.t("打开管理器 ›")
+    } else {
+        I18n.t("安装管理器 ›")
+    }
+    val valueColor = when (state.managerTone) {
+        StatusTone.WARNING, StatusTone.ERROR, StatusTone.RUNNING -> accent
+        else -> palette.foreground
+    }
+    var menuExpanded by remember { mutableStateOf(false) }
+
+    GlassCard(
+        backdrop = backdrop,
+        palette = palette,
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 15.dp, vertical = 14.dp)
+    ) {
+        val density = LocalDensity.current
+        var anchorWidth by remember { mutableStateOf(0) }
+
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "02",
+                color = palette.muted,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                modifier = Modifier
+                    .clip(CapsuleShape)
+                    .background(palette.innerFill)
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = I18n.t("管理器").uppercase(),
+                color = palette.muted,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.5.sp,
+                maxLines = 1
+            )
+            Spacer(Modifier.width(6.dp))
+            Box(Modifier.weight(1f)) {
+                Row(
                     Modifier
-                        .weight(1f)
-                        .height(32.dp)
+                        .fillMaxWidth()
+                        .height(24.dp)
+                        .onGloballyPositioned { anchorWidth = it.size.width }
                         .clip(CapsuleShape)
-                        .background(
-                            if (selected) palette.foreground.copy(alpha = 0.92f)
-                            else palette.innerFill
-                        )
-                        .border(
-                            1.dp,
-                            if (selected) Color.Transparent else palette.innerBorder,
-                            CapsuleShape
-                        )
+                        .background(palette.innerFill)
+                        .border(1.dp, palette.innerBorder, CapsuleShape)
                         .clickable(enabled = !state.busy, role = Role.Button) {
-                            actions.onSelectManager(spec.key)
-                        },
-                    contentAlignment = Alignment.Center
+                            menuExpanded = !menuExpanded
+                        }
+                        .padding(horizontal = 6.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = spec.displayName + if (spec.experimental) "*" else "",
-                        color = if (selected) {
-                            if (palette.dark) Color(0xFF060A09) else Color.White
-                        } else palette.foreground,
-                        fontSize = 11.sp,
+                        text = state.managerName,
+                        color = palette.foreground,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+
+                if (menuExpanded) {
+                    Popup(
+                        alignment = Alignment.TopEnd,
+                        offset = IntOffset(0, with(density) { 30.dp.roundToPx() }),
+                        onDismissRequest = { menuExpanded = false },
+                        properties = PopupProperties(focusable = true)
+                    ) {
+                        Column(
+                            Modifier
+                                .width(
+                                    with(density) {
+                                        maxOf(anchorWidth, 132.dp.roundToPx()).toDp()
+                                    }
+                                )
+                                .shadow(22.dp, InnerShape)
+                                .clip(InnerShape)
+                                .background(palette.background.copy(alpha = 0.96f))
+                                .background(palette.cardFill)
+                                .border(1.dp, palette.borderBrush(elevated = true), InnerShape)
+                        ) {
+                            specs.forEachIndexed { index, spec ->
+                                val selected = state.managerKey == spec.key
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .background(
+                                            if (selected) {
+                                                palette.positive.copy(
+                                                    alpha = if (palette.dark) 0.12f else 0.10f
+                                                )
+                                            } else {
+                                                Color.Transparent
+                                            }
+                                        )
+                                        .clickable(enabled = !state.busy, role = Role.Button) {
+                                            actions.onSelectManager(spec.key)
+                                            menuExpanded = false
+                                        }
+                                        .padding(horizontal = 12.dp, vertical = 11.dp)
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = spec.displayName,
+                                            color = if (selected) palette.positive else palette.foreground,
+                                            fontSize = 12.5.sp,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 1,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        if (selected) {
+                                            CheckIcon(
+                                                color = palette.positive,
+                                                modifier = Modifier.size(13.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                if (index != specs.lastIndex) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 12.dp)
+                                            .height(1.dp)
+                                            .background(palette.innerBorder)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
-        }
-        if (hasExperimental) {
-            Text(
-                text = I18n.t("* FinaSU 为实验性管理器"),
-                color = palette.muted,
-                fontSize = 10.sp,
-                modifier = Modifier.padding(top = 6.dp)
-            )
         }
 
-        Spacer(Modifier.height(10.dp))
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+        Spacer(Modifier.height(9.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clickable(enabled = !state.busy, role = Role.Button) {
+                    actions.onOpenKernelSu()
+                }
         ) {
-            Text(
-                text = I18n.t(state.kernelState),
-                color = valueColor,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Box(
-                Modifier
-                    .height(34.dp)
-                    .clip(CapsuleShape)
-                    .background(palette.innerFill)
-                    .border(1.dp, palette.innerBorder, CapsuleShape)
-                    .clickable(enabled = !state.busy, role = Role.Button) {
-                        actions.onOpenKernelSu()
-                    }
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = actionHint,
-                    color = palette.foreground,
-                    fontSize = 11.sp,
+                    text = I18n.t(state.kernelState),
+                    color = valueColor,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
+                if (completed) {
+                    Spacer(Modifier.width(5.dp))
+                    CheckIcon(
+                        color = palette.positive,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
             }
+            Text(
+                text = actionHint,
+                color = palette.muted,
+                fontSize = 11.5.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
     }
 }
@@ -791,116 +974,6 @@ private fun StatusBadge(
     }
 }
 
-@Composable
-private fun StepActionCard(
-    step: String,
-    title: String,
-    value: String,
-    actionHint: String,
-    tone: StatusTone,
-    completed: Boolean,
-    enabled: Boolean,
-    backdrop: LayerBackdrop,
-    palette: GlassPalette,
-    modifier: Modifier,
-    onClick: () -> Unit
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled) 0.975f else 1f,
-        animationSpec = tween(120),
-        label = "stepScale"
-    )
-    val accent = palette.colorFor(tone)
-
-    Column(
-        modifier = modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .alpha(if (enabled) 1f else 0.58f)
-            .liquidGlass(
-                backdrop = backdrop,
-                palette = palette,
-                shape = CardShape,
-                elevated = false
-            )
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick
-            )
-            .padding(horizontal = 15.dp, vertical = 14.dp)
-    ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = step,
-                color = palette.muted,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace,
-                modifier = Modifier
-                    .clip(CapsuleShape)
-                    .background(palette.innerFill)
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = title,
-                color = palette.muted,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.1.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            if (completed) {
-                CheckIcon(
-                    color = palette.positive,
-                    modifier = Modifier.size(14.dp)
-                )
-            } else {
-                Box(
-                    Modifier
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.85f))
-                )
-            }
-        }
-
-        Spacer(Modifier.height(9.dp))
-
-        val valueColor = when (tone) {
-            StatusTone.WARNING, StatusTone.ERROR, StatusTone.RUNNING -> accent
-            else -> palette.foreground
-        }
-        Text(
-            text = value,
-            color = valueColor,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            text = actionHint,
-            color = palette.muted,
-            fontSize = 11.5.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 4.dp)
-        )
-    }
-}
 
 @Composable
 private fun PrimaryActionButton(
@@ -934,7 +1007,8 @@ private fun PrimaryActionButton(
     }
     val label = when {
         state.busy -> I18n.t("03 正在执行提权…")
-        state.rootReady -> I18n.t("提权成功，请执行 04 软重启。")
+        state.rootReady && state.softRebootPending -> I18n.t("提权成功，请执行 04 软重启。")
+        state.rootReady -> I18n.t("Root 已就绪")
         !kernelSupported -> I18n.t("当前内核不在支持列表")
         ready -> I18n.t("03 开始提权")
         else -> I18n.t("03 开始提权（需先完成 01）")
@@ -1020,17 +1094,7 @@ private fun SoftRebootButton(
     palette: GlassPalette
 ) {
     val enabled = state.rootReady && !state.busy
-    val label = if (state.rootReady) {
-        I18n.t("04 软重启")
-    } else {
-        I18n.t("04 软重启（需先完成 03）")
-    }
-    val hint = if (state.rootReady) {
-        I18n.t("软重启只重启 Android 系统服务，不会卸载内核模块；应用会关闭，重新打开后可再次验收 root。")
-    } else {
-        I18n.t("完成 03 后可执行软重启。")
-    }
-
+    val label = I18n.t("04 软重启")
     Column(Modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
@@ -1058,15 +1122,6 @@ private fun SoftRebootButton(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = hint,
-            color = palette.subtle,
-            fontSize = 10.5.sp,
-            lineHeight = 15.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }
 
@@ -1166,7 +1221,7 @@ private fun StageProgressPanel(
                     }
 
                     Text(
-                        text = I18n.t(stage.title),
+                        text = I18n.dynamic(stage.title),
                         color = if (stage.status == StageStatus.DONE) palette.muted else palette.foreground,
                         fontSize = 13.5.sp,
                         fontWeight = if (stage.status == StageStatus.DONE) FontWeight.Medium else FontWeight.Bold,
@@ -1616,8 +1671,10 @@ private fun LogPanel(
     var expanded by remember { mutableStateOf(false) }
     var copied by remember { mutableStateOf(false) }
 
-    val displayed = remember(state.logEntries, errorsOnly) {
-        if (errorsOnly) state.logEntries.filter { it.isError } else state.logEntries
+    val displayed = remember(state.logEntries, errorsOnly, I18n.language) {
+        state.logEntries
+            .filter { !errorsOnly || it.isError }
+            .map { it.copy(message = I18n.log(it.message)) }
     }
     val scroll = rememberScrollState()
 
@@ -1810,13 +1867,14 @@ private fun GlassCard(
     palette: GlassPalette,
     modifier: Modifier = Modifier,
     elevated: Boolean = false,
+    contentPadding: PaddingValues = PaddingValues(17.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
         modifier
             .fillMaxWidth()
             .liquidGlass(backdrop, palette, CardShape, elevated)
-            .padding(17.dp),
+            .padding(contentPadding),
         content = content
     )
 }
