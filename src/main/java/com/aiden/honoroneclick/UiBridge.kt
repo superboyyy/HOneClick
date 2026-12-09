@@ -560,6 +560,7 @@ interface UiActions {
     fun onConnectShizuku()
     fun onOpenKernelSu()
     fun onStartRoot()
+    fun onSoftReboot()
     fun onSelectExploit(choice: ExploitChoice)
     fun onClearLogs()
     fun onSelectManager(key: String)

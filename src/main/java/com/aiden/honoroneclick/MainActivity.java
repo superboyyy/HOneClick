@@ -1,5 +1,6 @@
 package com.aiden.honoroneclick;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -116,6 +117,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     private UiState uiState;
     private int progressValue = 4;
     private volatile boolean busy;
+    private volatile boolean softRebooting;
     private volatile String cve98260RootSocket;
 
     @Override
@@ -285,6 +287,56 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             return;
         }
         startPipeline();
+    }
+
+    @Override
+    public void onSoftReboot() {
+        if (busy || softRebooting || !uiState.getRootReady()) return;
+        getWindow().getDecorView().performHapticFeedback(
+                HapticFeedbackConstants.CONFIRM);
+        new AlertDialog.Builder(this)
+                .setTitle(I18n.t("04 软重启"))
+                .setMessage(I18n.t("软重启会重启 Android 系统服务，当前临时 root 会失效。"))
+                .setPositiveButton(I18n.t("软重启"),
+                        (dialog, which) -> performSoftReboot())
+                .setNegativeButton(I18n.t("取消"), null)
+                .show();
+    }
+
+    private void performSoftReboot() {
+        if (busy || softRebooting || !uiState.getRootReady()) return;
+        softRebooting = true;
+        log("正在软重启：setprop ctl.restart zygote");
+        uiState.setStatus(I18n.t("正在软重启"),
+                I18n.t("正在重启 Android 系统服务…"), StatusTone.RUNNING, true);
+        new Thread(() -> {
+            try {
+                String out = shell(
+                        "timeout 15 /system/bin/su -c 'setprop ctl.restart zygote' 2>&1");
+                String trimmed = out.trim();
+                String lower = trimmed.toLowerCase();
+                if (lower.contains("permission denied") || lower.contains("not found")
+                        || lower.contains("no such file") || lower.contains("failed")) {
+                    softRebooting = false;
+                    logError(I18n.t("软重启失败：") + trimmed);
+                    ui.post(() -> uiState.setStatus(
+                            I18n.t("软重启失败"), trimmed, StatusTone.ERROR, false));
+                    return;
+                }
+                if (!trimmed.isEmpty()) log(trimmed);
+                softRebooting = false;
+                ui.post(() -> uiState.setStatus(
+                        I18n.t("软重启命令已发送"),
+                        I18n.t("如果系统没有重启，请检查 root 权限。"),
+                        StatusTone.WARNING, false));
+            } catch (Throwable t) {
+                softRebooting = false;
+                logError(I18n.t("软重启失败：") + t);
+                ui.post(() -> uiState.setStatus(
+                        I18n.t("软重启失败"), String.valueOf(t),
+                        StatusTone.ERROR, false));
+            }
+        }, "honor-soft-reboot").start();
     }
 
     @Override
@@ -818,7 +870,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 ? "🎉 root 已就绪；已复用当前内核中的 " + manager.getDisplayName() + "。"
                 : "🎉 root 成功；利用链 " + route.getLabel()
                         + "，" + manager.getDisplayName() + " 管理器已可管理授权与模块。");
-        launchPackage(manager.getPackageName());
+        log("已停留在 HOneClick；可在 02 打开 " + manager.getDisplayName() + " 管理器。");
     }
 
     private void cleanupStagingAfterSuccess() {

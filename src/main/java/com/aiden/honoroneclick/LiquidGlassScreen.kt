@@ -307,6 +307,13 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
                     onClick = actions::onStartRoot
                 )
             }
+            item(key = "soft_reboot") {
+                SoftRebootButton(
+                    state = state,
+                    actions = actions,
+                    palette = palette
+                )
+            }
             if (state.stages.isNotEmpty()) {
                 item(key = "stages") {
                     StageProgressPanel(
@@ -931,6 +938,63 @@ private fun PrimaryActionButton(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
+}
+
+@Composable
+private fun SoftRebootButton(
+    state: UiState,
+    actions: UiActions,
+    palette: GlassPalette
+) {
+    val enabled = state.rootReady && !state.busy
+    val label = if (state.rootReady) {
+        I18n.t("04 软重启")
+    } else {
+        I18n.t("04 软重启（需先完成 03）")
+    }
+    val hint = if (state.rootReady) {
+        I18n.t("软重启会重启 Android 系统服务，当前临时 root 会失效。")
+    } else {
+        I18n.t("完成 03 后可执行软重启。")
+    }
+
+    Column(Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .clip(CapsuleShape)
+                .background(
+                    if (enabled) palette.innerFill
+                    else palette.innerFill.copy(alpha = palette.innerFill.alpha * 0.55f)
+                )
+                .border(1.dp, palette.innerBorder, CapsuleShape)
+                .clickable(
+                    enabled = enabled,
+                    role = Role.Button,
+                    onClick = actions::onSoftReboot
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                color = if (enabled) palette.foreground else palette.muted,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = hint,
+            color = palette.subtle,
+            fontSize = 10.5.sp,
+            lineHeight = 15.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 

@@ -35,6 +35,8 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 6. 98260 正式运行采用与命令行一致的静默时序，跳过预检；需要诊断时单独执行 `--preflight`。
 7. 加载与当前内核和所选管理器匹配的 LKM。
 8. 初始化所选管理器的用户态组件并通过管理器授权应用和模块。
+9. `03` 完成后停留在 HOneClick，不自动跳转管理器；需要时点 `02` 打开管理器。
+10. root 就绪后可点 `04 软重启` 重启 Android 系统服务；软重启会结束本次临时 root 会话。
 
 ## 使用
 
@@ -44,7 +46,7 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 4. 点击 `01 SHIZUKU` 步骤卡并在 Shizuku 中完成授权。
 5. 在顶部“管理器”选择 SukiSU / KernelSU / FinaSU，再点击 `02` 步骤卡安装对应管理器；安装完成后无需操作，返回本应用即可自动识别。
 6. 点击 `03 开始提权`（执行期间应用会自动保持屏幕常亮）。
-7. root 完成后，在所选管理器中按需授权应用。
+7. root 完成后应用会停留在当前页面；点 `02` 打开所选管理器按需授权，或点 `04 软重启` 重启 Android 系统服务。软重启会结束本次临时 root，且不会自动重新提权。
 
 运行大概需要 10-30 分钟，在某一个步骤如超过 5 分钟，重启手机再来一遍兴许是更好的选择。
 
