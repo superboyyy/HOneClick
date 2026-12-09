@@ -895,19 +895,6 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 : "🎉 root 成功；利用链 " + route.getLabel()
                         + "，" + manager.getDisplayName() + " 管理器已可管理授权与模块。");
         log("已停留在 HOneClick；可在 02 打开 " + manager.getDisplayName() + " 管理器。");
-        ui.post(this::promptSoftReboot);
-    }
-
-    private void promptSoftReboot() {
-        if (isFinishing() || isDestroyed()) return;
-        if (softRebooting || !uiState.getRootReady()) return;
-        new AlertDialog.Builder(this)
-                .setTitle(I18n.t("03 已完成"))
-                .setMessage(I18n.t("请执行 04 软重启，重启 Android 系统服务。软重启不会卸载内核模块，root 仍会保留。"))
-                .setPositiveButton(I18n.t("执行 04 软重启"),
-                        (dialog, which) -> performSoftReboot())
-                .setNegativeButton(I18n.t("稍后"), null)
-                .show();
     }
 
     private void cleanupStagingAfterSuccess() {

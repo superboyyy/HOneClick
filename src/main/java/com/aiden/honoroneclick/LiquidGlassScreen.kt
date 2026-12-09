@@ -839,7 +839,7 @@ private fun PrimaryActionButton(
     onClick: () -> Unit
 ) {
     val kernelSupported = state.kernelSupported
-    val enabled = !state.busy && kernelSupported
+    val enabled = !state.busy && kernelSupported && !state.rootReady
     val ready = state.shizukuReady && kernelSupported
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -863,13 +863,14 @@ private fun PrimaryActionButton(
     }
     val label = when {
         state.busy -> I18n.t("03 正在执行提权…")
+        state.rootReady -> I18n.t("提权成功，请执行 04 软重启。")
         !kernelSupported -> I18n.t("当前内核不在支持列表")
-        state.rootReady -> I18n.t("03 Root 已就绪 · 重新验收")
         ready -> I18n.t("03 开始提权")
         else -> I18n.t("03 开始提权（需先完成 01）")
     }
     val textColor = when {
         state.busy -> palette.foreground.copy(alpha = 0.64f)
+        state.rootReady -> palette.positive
         !kernelSupported -> palette.danger
         ready -> palette.foreground
         else -> palette.muted
