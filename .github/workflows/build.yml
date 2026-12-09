@@ -18,12 +18,12 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
       - name: Install Android SDK packages
         run: |
           SDKM=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
           yes | "$SDKM" --licenses > /dev/null 2>&1 || true
-          "$SDKM" "platforms;android-37" "build-tools;37.0.0"
+          "$SDKM" "platforms;android-37.0" "build-tools;37.0.0"
       - name: Verify manager assets
         run: python3 scripts/verify-manager-assets.py
       - name: Verify bundled assets
@@ -48,13 +48,13 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
       - uses: gradle/actions/setup-gradle@v4
       - name: Install Android SDK packages
         run: |
           SDKM=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
           yes | "$SDKM" --licenses > /dev/null 2>&1 || true
-          "$SDKM" "platforms;android-37" "build-tools;37.0.0"
+          "$SDKM" "platforms;android-37.0" "build-tools;37.0.0"
       - name: Build ${{ matrix.flavor }} debug APK
         run: |
           chmod +x gradlew
