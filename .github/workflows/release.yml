@@ -23,8 +23,7 @@ jobs:
         run: |
           SDKM=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
           yes | "$SDKM" --licenses > /dev/null 2>&1 || true
-          "$SDKM" "platforms;android-37" "build-tools;37.0.0" || \
-            "$SDKM" "platforms;android-36" "build-tools;36.0.0"
+          "$SDKM" "platforms;android-37" "build-tools;37.0.0"
       - name: Require release signing secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.HONOR_KEYSTORE_BASE64 }}

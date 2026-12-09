@@ -168,6 +168,25 @@ data class LogEntry(
     val isError: Boolean
 )
 
+data class UiText(val key: String, val args: List<String> = emptyList()) {
+    fun resolve(): String {
+        val template = I18n.t(key)
+        return if (args.isEmpty()) {
+            template
+        } else {
+            String.format(Locale.ROOT, template, *args.toTypedArray())
+        }
+    }
+
+    companion object {
+        @JvmStatic
+        fun of(key: String): UiText = UiText(key)
+
+        @JvmStatic
+        fun of(key: String, vararg args: String): UiText = UiText(key, args.toList())
+    }
+}
+
 enum class ExploitChoice(val label: String) {
     AUTO("自动"),
     CVE_99491("99491"),
@@ -419,8 +438,8 @@ class UiState {
         }
     }
 
-    var statusTitle by mutableStateOf("等待 Shizuku")
-    var statusDetail by mutableStateOf("先通过无线调试启动原版 Shizuku 服务")
+    var statusTitle by mutableStateOf(UiText("等待 Shizuku"))
+    var statusDetail by mutableStateOf(UiText("先通过无线调试启动原版 Shizuku 服务"))
     var statusTone by mutableStateOf(StatusTone.WARNING)
     var statusActive by mutableStateOf(false)
 
@@ -471,6 +490,18 @@ class UiState {
     }
 
     fun setStatus(title: String, detail: String, tone: StatusTone, active: Boolean) {
+        setStatus(UiText(title), UiText(detail), tone, active)
+    }
+
+    fun setStatus(title: String, detail: UiText, tone: StatusTone, active: Boolean) {
+        setStatus(UiText(title), detail, tone, active)
+    }
+
+    fun setStatus(title: UiText, detail: String, tone: StatusTone, active: Boolean) {
+        setStatus(title, UiText(detail), tone, active)
+    }
+
+    fun setStatus(title: UiText, detail: UiText, tone: StatusTone, active: Boolean) {
         statusTitle = title
         statusDetail = detail
         statusTone = tone

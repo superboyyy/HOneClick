@@ -133,6 +133,7 @@ FinaSU 目前在 `multi` 中是实验性选项；109/115/117 legacy 路径使用
 
 - `.github/workflows/build.yml`：校验管理器资产和 `ASSET_SHA256SUMS`，矩阵构建 `multi` / `kernelsu` / `sukisu` debug APK，并上传 artifact。
 - `.github/workflows/release.yml`：tag `v*` 时构建 `assembleMultiRelease` 并发布 GitHub Release。
+- 两条 workflow 都只安装 Gradle 要求的 `platforms;android-37` 和 `build-tools;37.0.0`；安装失败直接失败，不再回退到 SDK 36。
 
 Release 需要以下 repository secrets：
 
@@ -152,7 +153,7 @@ python3 scripts/verify-manager-assets.py
 
 ### 中 / 英文切换
 
-页面右上角有 `EN` / `中文` 切换按钮；选择会持久化。当前 UI 文案已覆盖主要状态、步骤、路由和日志；动态错误日志中仍可能保留中文片段。
+页面右上角有 `EN` / `中文` 切换按钮；选择会持久化。状态标题/详情保存为消息键和参数，显示时按当前语言解析，切换语言会立即更新已经显示的状态；动态日志中仍可能保留中文片段。
 
 ### SukiSU Ultra 命令行版本
 

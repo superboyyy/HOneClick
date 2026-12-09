@@ -280,8 +280,9 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         getWindow().getDecorView().performHapticFeedback(
                 HapticFeedbackConstants.CONFIRM);
         if (uiState.getMatchedKernel() == null) {
-            uiState.setStatus(I18n.t("当前内核不在支持列表"),
-                    I18n.t("当前内核不在支持列表，已禁止启动：") + uiState.getCurrentKernel(),
+            uiState.setStatus("当前内核不在支持列表",
+                    UiText.of("当前内核不在支持列表，已禁止启动：%s",
+                            uiState.getCurrentKernel()),
                     StatusTone.ERROR, false);
             logError("✗ " + I18n.t("当前内核不在支持列表，已禁止启动：")
                     + uiState.getCurrentKernel());
@@ -308,8 +309,8 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         if (softRebooting || !uiState.getRootReady()) return;
         softRebooting = true;
         log("正在软重启：setprop ctl.restart zygote");
-        uiState.setStatus(I18n.t("正在软重启"),
-                I18n.t("正在重启 Android 系统服务…"), StatusTone.RUNNING, true);
+        uiState.setStatus("正在软重启",
+                "正在重启 Android 系统服务…", StatusTone.RUNNING, true);
         new Thread(() -> {
             try {
                 String out = shell(
@@ -321,20 +322,21 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                     softRebooting = false;
                     logError(I18n.t("软重启失败：") + trimmed);
                     ui.post(() -> uiState.setStatus(
-                            I18n.t("软重启失败"), trimmed, StatusTone.ERROR, false));
+                            "软重启失败", UiText.of("%s", trimmed),
+                            StatusTone.ERROR, false));
                     return;
                 }
                 if (!trimmed.isEmpty()) log(trimmed);
                 softRebooting = false;
                 ui.post(() -> uiState.setStatus(
-                        I18n.t("软重启命令已发送"),
-                        I18n.t("如果系统没有重启，请检查 root 权限。"),
+                        "软重启命令已发送",
+                        "如果系统没有重启，请检查 root 权限。",
                         StatusTone.WARNING, false));
             } catch (Throwable t) {
                 softRebooting = false;
                 logError(I18n.t("软重启失败：") + t);
                 ui.post(() -> uiState.setStatus(
-                        I18n.t("软重启失败"), String.valueOf(t),
+                        "软重启失败", UiText.of("%s", String.valueOf(t)),
                         StatusTone.ERROR, false));
             }
         }, "honor-soft-reboot").start();
@@ -360,8 +362,8 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             ui.post(() -> {
                 uiState.updateKernel(kernel);
                 if (SupportedKernels.find(kernel) == null) {
-                    uiState.setStatus(I18n.t("当前内核不在支持列表"),
-                            I18n.t("当前内核不在支持列表，已禁止启动：") + kernel,
+                    uiState.setStatus("当前内核不在支持列表",
+                            UiText.of("当前内核不在支持列表，已禁止启动：%s", kernel),
                             StatusTone.ERROR, false);
                 }
             });
@@ -384,7 +386,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 uiState.setRootReady(true);
                 uiState.updateManager("运行中", isOfficialManagerInstalled(), StatusTone.SUCCESS);
                 uiState.setStatus("Root 已就绪",
-                        I18n.t("复用本次启动已加载的模块"),
+                        "复用本次启动已加载的模块",
                         StatusTone.SUCCESS, true);
                 log("检测到已加载的 " + manager.getDisplayName() + " 模块，root 仍可用");
             });
@@ -530,7 +532,8 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 logError("✗ " + message);
                 ui.post(() -> {
                     uiState.failCurrentStage();
-                    uiState.setStatus(I18n.t("当前内核不在支持列表"), message,
+                    uiState.setStatus("当前内核不在支持列表",
+                            UiText.of("当前内核不在支持列表，已禁止启动：%s", kernel),
                             StatusTone.ERROR, false);
                 });
                 return;
@@ -543,7 +546,8 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             ExploitChoice route = resolveExploit(kernel, requested);
             log("最终利用链：" + route.getLabel());
 
-            setSystemStatus("正在准备提权", "已选择 " + route.getLabel() + " 利用链",
+            setSystemStatus(UiText.of("正在准备提权"),
+                    UiText.of("已选择 %s 利用链", route.getLabel()),
                     StatusTone.RUNNING, false);
             stage("准备公共组件", 24);
             prepareWorkDirectory();
@@ -563,7 +567,8 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 setKernelState("需初始化", StatusTone.WARNING);
             if (moduleLive) {
                 stage("复用现有 " + manager.getDisplayName(), 72);
-                setSystemStatus("正在接管 " + manager.getDisplayName(), "复用本次启动已加载的模块",
+                setSystemStatus(UiText.of("正在接管 %s", manager.getDisplayName()),
+                        UiText.of("复用本次启动已加载的模块"),
                         StatusTone.RUNNING, false);
                 String grant = initializeKernelSU();
                 log(grant.trim());
@@ -1295,6 +1300,10 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         ui.post(() -> uiState.setStatus(title, detail, tone, active));
     }
 
+    private void setSystemStatus(UiText title, UiText detail, StatusTone tone, boolean active) {
+        ui.post(() -> uiState.setStatus(title, detail, tone, active));
+    }
+
     private String legacyKey(SupportedKernelSpec spec) {
         String v = spec.getVersion();
         if (v.contains("g928d1bb4f1d7")) return "109";
@@ -1347,7 +1356,8 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             uiState.setRootReady(true);
             uiState.updateManager("运行中", isOfficialManagerInstalled(), StatusTone.SUCCESS);
             uiState.setStatus("Root 已就绪",
-                    manager.getDisplayName() + " root fd 验收通过 · 本次启动有效",
+                    UiText.of("%s root fd 验收通过 · 本次启动有效",
+                            manager.getDisplayName()),
                     StatusTone.SUCCESS, true);
         });
     }

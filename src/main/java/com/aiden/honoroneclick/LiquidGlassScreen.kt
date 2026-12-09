@@ -693,14 +693,14 @@ private fun StatusPanel(
         Spacer(Modifier.height(10.dp))
 
         Text(
-            text = I18n.t(state.statusTitle),
+            text = state.statusTitle.resolve(),
             color = palette.foreground,
             fontSize = 23.sp,
             lineHeight = 28.sp,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = I18n.t(state.statusDetail),
+            text = state.statusDetail.resolve(),
             color = palette.muted,
             fontSize = 13.sp,
             lineHeight = 19.sp,
