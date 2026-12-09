@@ -317,18 +317,16 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         if (softRebooting || !uiState.getRootReady()) return;
         softRebooting = true;
         clearSoftRebootPending();
-        log("正在软重启：honeclick soft-reboot 脚本");
+        log("正在软重启：管理器 ksud + debug su -g");
         uiState.setStatus("正在软重启",
                 "正在重启 Android 系统服务…", StatusTone.RUNNING, true);
         new Thread(() -> {
             try {
-                stageAsset("soft_reboot.sh",
-                        "/data/local/tmp/honeclick_soft_reboot.sh", "755");
+                stageAsset("sukisu-ksud",
+                        "/data/local/tmp/honeclick-ksud", "755");
                 String out = shell(
-                        "timeout 90 /system/bin/su -c '"
-                                + "setsid sh /data/local/tmp/honeclick_soft_reboot.sh "
-                                + ">/data/local/tmp/honeclick-soft.log 2>&1 "
-                                + "< /dev/null &' 2>&1");
+                        "printf '%s\\n' '/data/local/tmp/honeclick-ksud soft-reboot' "
+                                + "| /data/local/tmp/honeclick-ksud debug su -g 2>&1");
                 String trimmed = out.trim();
                 String lower = trimmed.toLowerCase();
                 if (lower.contains("permission denied") || lower.contains("not found")
