@@ -19,6 +19,8 @@ HOneClick is an experimental temporary-root and security-research tool for Honor
 
 ## Supported Kernels
 
+> 2.1 Alpha 3 dedicated test build: only the `5.15.194` entry is enabled at runtime. The other bundled entries are filtered out and do not count as supported.
+
 The app ships the following 17 supported kernel entries. The full version must match `uname -r` exactly:
 
 | # | Kernel | Route |
