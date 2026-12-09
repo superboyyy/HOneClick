@@ -4,8 +4,6 @@ English | [中文](README.md)
 
 HOneClick is an experimental temporary-root and security-research tool for Honor devices. It runs local exploit chains through Shizuku, matches the exact running kernel via `uname -r`, loads the matching root-manager kernel module, and initializes the corresponding userspace environment.
 
-Current version: **2.1 Beta 2** (`versionCode 67`).
-
 > [!WARNING]
 > This project modifies live kernel state and loads kernel modules. Use it at your own risk. Do not use it for illegal purposes. Use it only on personally owned test devices with explicit permission.
 >
@@ -14,25 +12,35 @@ Current version: **2.1 Beta 2** (`versionCode 67`).
 ## Features
 
 - **Exact kernel matching**: only complete kernel builds in the built-in support list may start. Unsupported kernels are rejected without falling back to a default exploit chain.
-- **Automatic routing**: AUTO selects an exploit chain for the current kernel. Kernel 117 and the 125 adaptation entries prefer `CVE-2026-99491`; kernels 109/115 prefer `CVE-2026-98260`. You can also switch manually in the app.
 - **Multiple managers**: the `multi` build bundles SukiSU, KernelSU, and FinaSU (SukiSU by default) and lets you pick one from a floating dropdown in step `02`.
 - **Temporary root**: root is valid only for the current kernel boot. A full reboot removes it; a soft reboot does not unload the kernel module.
 - **First-root soft-reboot prompt**: `04 Soft Reboot` and its related prompts appear only after the first successful root in a boot, and are not shown again after the soft reboot completes.
 - **Chinese and English UI/logs**: the UI, status, progress stages, and runtime logs follow the selected language. Technical output (commands, paths, `stderr`, etc.) is left as-is.
 - **No network permission**: the main app does not request `INTERNET` and contains no telemetry, ads, or accounts.
 
-## Verified Kernels
+## Supported Kernels
 
-| ID | Kernel | Route |
+The app ships the following 17 supported kernel entries. The full version must match `uname -r` exactly:
+
+| # | Kernel | Route |
 | --- | --- | --- |
-| A (109) | `6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` | 98260 |
-| B (115) | `6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` | 98260 |
-| C (117) | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | 99491 / 98260 |
-
-The app currently ships 17 supported kernel entries. The 2.1-beta series additionally adapts 36 `11.0.0.125` builds across 16 kernel releases for the 99491 route, selecting `exp125/<release>`, the matching KMI LKM, and `ko_syms` from `uname -r`.
-
-> [!IMPORTANT]
-> Only WKL-AN20 (117) and Win2 have been verified on real hardware. Except for WKL-125 (which reuses the 117 kernel), the other 125 adaptations are static adaptations and **must not be treated as verified root**.
+| 1 | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | 99491 / 98260 |
+| 2 | `6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` | 98260 |
+| 3 | `6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` | 98260 |
+| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99491 |
+| 5 | `6.1.157-android14-11-g0587e0ec075e` | 99491 |
+| 6 | `6.1.157-android14-11-g17aaa32c57d4` | 99491 |
+| 7 | `6.1.157-android14-11-g2089e0a5e930` | 99491 |
+| 8 | `6.1.157-android14-11-gce4c681b9fb2` | 99491 |
+| 9 | `6.1.157-android14-11-ge27fb19dd3b8` | 99491 |
+| 10 | `6.1.157-android14-11-geea2a15bc40e` | 99491 |
+| 11 | `6.1.157-android14-11-gff6ee03ef986` | 99491 |
+| 12 | `6.12.81-android16-6-g52d15df5db87-abogki576042287-4k` | 99491 |
+| 13 | `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k` | 99491 |
+| 14 | `6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k` | 99491 |
+| 15 | `6.6.118-android15-8-gc901ea41aa32-ab15981388-4k` | 99491 |
+| 16 | `6.6.139-android15-8-g160d27909d27-abogki586174352-4k` | 99491 |
+| 17 | `6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k` | 99491 |
 
 ## Usage
 
@@ -53,8 +61,6 @@ If a step makes no progress for more than 5 minutes, reboot the device and try a
 | `multi` (default) | `com.aiden.honeclick` | Bundles SukiSU / KernelSU / FinaSU with all three `ksud` builds and per-KMI LKM/symbol tables |
 | `kernelsu` | `com.aiden.honeclick.kernelsu` | KernelSU only, smaller APK |
 | `sukisu` | `com.aiden.honeclick` | SukiSU only |
-
-FinaSU is experimental: the 109/115/117 legacy paths use FinaSU's own template, while the 125/per-KMI paths reuse a KernelSU-compatible LKM. It has not been verified on all models.
 
 ## Build
 
@@ -101,50 +107,16 @@ python3 scripts/generate-kernel-profile.py kernel.bin \
   --update-profiles assets/exploit-profiles.json
 ```
 
-### SukiSU Ultra CLI flow
-
-The repository also provides a standalone 98260 + SukiSU CLI flow that does not replace the bundled manager:
-
-```bash
-ANDROID_SERIAL=<DEVICE_SERIAL> ./scripts/root-98260-sukisu.sh --check
-ANDROID_SERIAL=<DEVICE_SERIAL> ./scripts/root-98260-sukisu.sh --preflight
-```
-
-See [docs/SUKISU_CLI.md](docs/SUKISU_CLI.md) for details.
-
-## CI / CD
-
-- `.github/workflows/build.yml` verifies manager assets and `ASSET_SHA256SUMS`, builds the `multi` / `kernelsu` / `sukisu` debug APKs in a matrix, and uploads artifacts.
-- `.github/workflows/release.yml` builds `assembleMultiRelease` and publishes a GitHub Release when a `v*` tag is pushed.
-
-Release requires the following repository secrets:
-
-```text
-HONOR_KEYSTORE_BASE64
-HONOR_STORE_PASSWORD
-HONOR_KEY_ALIAS
-HONOR_KEY_PASSWORD
-```
-
 ## Privacy
 
 The main app manifest does not request `INTERNET` and contains no telemetry, ads, or accounts. It runs commands locally through Shizuku and creates temporary files under `/data/local/tmp`.
 
 Shizuku, SukiSU, KernelSU, and FinaSU managers bundled in the APK are separate applications; their network and privacy behavior is governed by their upstream projects.
 
-## 11.0.0.125 Adaptation
-
-The 2.1-beta series integrates 36 `11.0.0.125` builds across 16 kernel releases for the 99491 route. See [docs/99491-125/](docs/99491-125/) for model mappings, scan coverage, parameter matrices, and KMI/LKM records.
-
-- 5.15 / 6.1 / 6.6 / 6.12 / 6.18 use the KernelSU/SukiSU LKM matching their KMI, with `ko_syms` regenerated per model.
-- `ROL` uses a statically derived experimental trace site for `cred_link`; `PGS/PGT/PGT20` have been removed from the support list.
-- Except for WKL-125 (reusing the 117 kernel), the other 125 builds have not been verified on real hardware.
-
 ## Known Limitations
 
 - Root is valid only for the current kernel boot; a full reboot requires a new root run.
 - After a `98260` reclaim failure, do not retry immediately; reboot the device first.
-- `99491` has been verified end-to-end on WKL-AN20 with SukiSU + `selinux_state-7`. The Wacom write in caps can still miss; a miss may lead to a delayed panic, so do not retry repeatedly.
 - Different system versions, kernel configurations, or partition layouts may break the flow.
 - There is no bootloader unlock, partition flashing, or permanent root.
 
@@ -167,7 +139,7 @@ Report security issues privately as described in [SECURITY.md](SECURITY.md) inst
 - [KernelSU](https://github.com/tiann/KernelSU) by weishu and contributors: KernelSU kernel module, `ksud`, and userspace management.
 - [Shizuku](https://github.com/RikkaApps/Shizuku) by Rikka and contributors: privileged shell channel without restarting the app process.
 - [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) by Kyant0 and contributors: liquid-glass visual components.
-- [Denver3D/HOneClick-FinaSU](https://github.com/Denver3D/HOneClick-FinaSU): FinaSU manager and related assets.
+- [Denver3D](https://github.com/Denver3D): one of the project's contributors — thank you for your work.
 - Android Open Source Project, JetBrains, and the Kotlin/Compose contributors: AndroidX, Jetpack Compose, and related foundations.
 - The authors of OnePlus one-click root and HyperBreak research: references for flow comparison, KernelSU initialization, and candidate-process approaches.
 

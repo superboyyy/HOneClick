@@ -4,8 +4,6 @@
 
 HOneClick 是一个面向荣耀设备的实验性临时 root 与安全研究工具。它通过 Shizuku 执行本地漏洞链，按实际 `uname -r` 精确匹配内核，并在应用内加载匹配的 root 管理器模块、初始化对应的用户态环境。
 
-当前版本：**2.1 Beta 2**（`versionCode 67`）。
-
 > [!WARNING]
 > 本项目会修改运行中的内核状态并加载内核模块。使用本应用可能存在风险，请自行评估并承担相应风险。请勿用于非法用途，仅在设备所有者明确同意的个人测试设备上使用。
 >
@@ -14,25 +12,35 @@ HOneClick 是一个面向荣耀设备的实验性临时 root 与安全研究工�
 ## 特性
 
 - **内核精确匹配**：只有内置支持列表中的完整内核版本允许启动；未命中时直接拒绝，不回退默认利用链。
-- **自动路由**：AUTO 按当前内核选择利用链，117 与 125 适配条目优先 `CVE-2026-99491`，109/115 优先 `CVE-2026-98260`；也可在应用内手动切换。
 - **多管理器**：`multi` 构建内置 SukiSU、KernelSU、FinaSU，默认 SukiSU，可在 `02` 步骤的悬浮下拉框中选择。
 - **临时 root**：root 仅在当前内核启动周期内有效；完整重启后失效，软重启不会卸载内核模块。
 - **首次 root 提示软重启**：每次开机后第一次 root 成功才显示 `04 软重启` 和相关提示；完成软重启后不再重复提示。
 - **中英文界面与日志**：界面、状态、执行进度和运行日志均跟随语言切换；技术输出（命令、路径、`stderr` 等）保持原样。
 - **无网络权限**：主应用未申请 `INTERNET`，不包含遥测、广告或账号系统。
 
-## 已验证内核
+## 已支持内核
 
-| 代号 | 内核版本 | 路由 |
+应用内置以下 17 条受支持内核记录，完整版本必须与 `uname -r` 精确匹配：
+
+| # | 内核版本 | 路由 |
 | --- | --- | --- |
-| A（109） | `6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` | 98260 |
-| B（115） | `6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` | 98260 |
-| C（117） | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | 99491 / 98260 |
-
-应用内置 17 条受支持内核记录。2.1-beta 系列另外适配了 36 个 `11.0.0.125` 构建、16 个内核 release 的 99491 路由，按 `uname -r` 选择对应 `exp125/<release>`、KMI 的 LKM 与 `ko_syms`。
-
-> [!IMPORTANT]
-> 目前只有 WKL-AN20（117）和 Win2 有真机验证记录。除复用 117 内核的 WKL-125 外，其余 125 适配属于静态适配，**不要视为已验证 root**。
+| 1 | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | 99491 / 98260 |
+| 2 | `6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` | 98260 |
+| 3 | `6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` | 98260 |
+| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99491 |
+| 5 | `6.1.157-android14-11-g0587e0ec075e` | 99491 |
+| 6 | `6.1.157-android14-11-g17aaa32c57d4` | 99491 |
+| 7 | `6.1.157-android14-11-g2089e0a5e930` | 99491 |
+| 8 | `6.1.157-android14-11-gce4c681b9fb2` | 99491 |
+| 9 | `6.1.157-android14-11-ge27fb19dd3b8` | 99491 |
+| 10 | `6.1.157-android14-11-geea2a15bc40e` | 99491 |
+| 11 | `6.1.157-android14-11-gff6ee03ef986` | 99491 |
+| 12 | `6.12.81-android16-6-g52d15df5db87-abogki576042287-4k` | 99491 |
+| 13 | `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k` | 99491 |
+| 14 | `6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k` | 99491 |
+| 15 | `6.6.118-android15-8-gc901ea41aa32-ab15981388-4k` | 99491 |
+| 16 | `6.6.139-android15-8-g160d27909d27-abogki586174352-4k` | 99491 |
+| 17 | `6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k` | 99491 |
 
 ## 使用流程
 
@@ -53,8 +61,6 @@ HOneClick 是一个面向荣耀设备的实验性临时 root 与安全研究工�
 | `multi`（默认） | `com.aiden.honeclick` | 内置 SukiSU / KernelSU / FinaSU，三套 `ksud` 与逐 KMI 的 LKM/符号表 |
 | `kernelsu` | `com.aiden.honeclick.kernelsu` | 仅内置 KernelSU，体积更小 |
 | `sukisu` | `com.aiden.honeclick` | 仅内置 SukiSU |
-
-FinaSU 目前为实验性选项：109/115/117 legacy 路径使用 FinaSU 自带模板，125/逐 KMI 路径复用 KernelSU 兼容 LKM，尚未在全部机型验证。
 
 ## 构建
 
@@ -101,50 +107,16 @@ python3 scripts/generate-kernel-profile.py kernel.bin \
   --update-profiles assets/exploit-profiles.json
 ```
 
-### SukiSU Ultra 命令行流程
-
-仓库同时提供独立的 98260 + SukiSU CLI 流程，不替换 APK 内置管理器：
-
-```bash
-ANDROID_SERIAL=<DEVICE_SERIAL> ./scripts/root-98260-sukisu.sh --check
-ANDROID_SERIAL=<DEVICE_SERIAL> ./scripts/root-98260-sukisu.sh --preflight
-```
-
-详见 [docs/SUKISU_CLI.md](docs/SUKISU_CLI.md)。
-
-## CI / CD
-
-- `.github/workflows/build.yml`：校验管理器资产与 `ASSET_SHA256SUMS`，矩阵构建 `multi` / `kernelsu` / `sukisu` debug APK 并上传 artifact。
-- `.github/workflows/release.yml`：推送 `v*` tag 时构建 `assembleMultiRelease` 并发布 GitHub Release。
-
-Release 需要以下 repository secrets：
-
-```text
-HONOR_KEYSTORE_BASE64
-HONOR_STORE_PASSWORD
-HONOR_KEY_ALIAS
-HONOR_KEY_PASSWORD
-```
-
 ## 隐私
 
 主应用清单未申请 `INTERNET` 权限，不包含遥测、广告或账号系统。应用通过 Shizuku 在设备本地执行命令，并在 `/data/local/tmp` 创建临时文件。
 
 随 APK 分发的 Shizuku、SukiSU、KernelSU、FinaSU 管理器属于独立应用，其联网与隐私行为以上游项目为准。
 
-## 11.0.0.125 适配
-
-2.1-beta 系列集成 36 个 `11.0.0.125` 构建、16 个内核 release 的 99491 路由。完整机型对应、扫描覆盖、参数矩阵和 KMI/LKM 记录见 [docs/99491-125/](docs/99491-125/)。
-
-- 5.15 / 6.1 / 6.6 / 6.12 / 6.18 分别使用对应 KMI 的 KernelSU/SukiSU LKM，并按模型重新生成 `ko_syms`。
-- `ROL` 的 `cred_link` 是静态推导的 experimental trace 站点；`PGS/PGT/PGT20` 已从支持列表移除。
-- 除 WKL-125（复用 117 内核）外，其余 125 构建尚未真机验证。
-
 ## 已知限制
 
 - root 只在本次内核启动周期内有效，完整重启后需要重新提权。
 - `98260` 回收失败后不能立即重试，必须重启设备。
-- `99491` 在 WKL-AN20 上已验证 SukiSU + `selinux_state-7` 全链；caps 的 Wacom 写仍可能 miss，miss 后可能延迟 panic，不要连续重试。
 - 不同系统版本、内核配置或分区布局可能使流程失效。
 - 不包含 bootloader 解锁、分区刷写或永久 root。
 
@@ -167,7 +139,7 @@ HONOR_KEY_PASSWORD
 - [KernelSU](https://github.com/tiann/KernelSU)（weishu 及贡献者）：KernelSU 内核模块、`ksud` 与用户态管理能力。
 - [Shizuku](https://github.com/RikkaApps/Shizuku)（Rikka 及贡献者）：无需重复启动应用进程的特权 shell 通道。
 - [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)（Kyant0 及贡献者）：液态玻璃视觉组件。
-- [Denver3D/HOneClick-FinaSU](https://github.com/Denver3D/HOneClick-FinaSU)：FinaSU 管理器与相关资产。
+- [Denver3D](https://github.com/Denver3D)：该项目的贡献者之一，感谢付出。
 - Android Open Source Project、JetBrains 及 Kotlin/Compose 贡献者：AndroidX、Jetpack Compose 及相关基础组件。
 - OnePlus 一键提权与 HyperBreak 的相关研究作者：流程比较、KernelSU 初始化和候选进程方案的研究参考。
 
