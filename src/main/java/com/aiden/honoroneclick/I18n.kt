@@ -187,7 +187,7 @@ object I18n {
         "软重启命令已发送" to "Soft reboot command sent",
         "软重启失败" to "Soft reboot failed",
         "软重启失败：" to "Soft reboot failed: ",
-        "软重启会重启 Android 系统服务，当前临时 root 会失效。" to "Soft reboot restarts Android system services and ends the current temporary root session.",
+        "软重启只重启 Android 系统服务，不会卸载内核模块；应用会关闭，重新打开后可再次验收 root。" to "Soft reboot only restarts Android system services and does not unload the kernel module. The app will close; reopen it to verify root again.",
         "运行中" to "Running",
         "运行日志" to "Logs",
         "进行中" to "In Progress",

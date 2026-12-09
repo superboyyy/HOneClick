@@ -22,7 +22,7 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 - 只有内置支持列表中的内核允许启动；不在列表的内核会被直接拒绝，不再回退到默认利用链。
 - `PGS/PGT/PGT20` 的 `5.15.194-android13-8-gd1cdcc28f0f7` 因 99491 cred trace 实测失败，已从支持列表移除。
 - 目前只有 WKL-AN20（117）和 Win2 有真机验证记录，125 适配不要外推为已验证 root。
-- root 类型：当前启动有效的临时 root，重启后失效
+- root 类型：当前启动有效的临时 root；完整重启后失效，软重启不会卸载内核模块
 - 不包含：bootloader 解锁、刷写分区、永久 root
 
 ## 功能
@@ -36,7 +36,7 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 7. 加载与当前内核和所选管理器匹配的 LKM。
 8. 初始化所选管理器的用户态组件并通过管理器授权应用和模块。
 9. `03` 完成后停留在 HOneClick，不自动跳转管理器；需要时点 `02` 打开管理器。
-10. root 就绪后可点 `04 软重启` 重启 Android 系统服务；软重启会结束本次临时 root 会话。
+10. root 就绪后可点 `04 软重启` 重启 Android 系统服务；软重启不会卸载内核模块，应用会关闭，重新打开后可再次验收 root。
 
 ## 使用
 
@@ -46,7 +46,7 @@ English summary: HOneClick is an unofficial Honor temporary-root research tool w
 4. 点击 `01 SHIZUKU` 步骤卡并在 Shizuku 中完成授权。
 5. 在顶部“管理器”选择 SukiSU / KernelSU / FinaSU，再点击 `02` 步骤卡安装对应管理器；安装完成后无需操作，返回本应用即可自动识别。
 6. 点击 `03 开始提权`（执行期间应用会自动保持屏幕常亮）。
-7. root 完成后应用会停留在当前页面；点 `02` 打开所选管理器按需授权，或点 `04 软重启` 重启 Android 系统服务。软重启会结束本次临时 root，且不会自动重新提权。
+7. root 完成后应用会停留在当前页面；点 `02` 打开所选管理器按需授权，或点 `04 软重启` 重启 Android 系统服务。软重启只重启 Android 用户态，不卸载内核模块；应用会关闭，重新打开后会重新检测已加载的 root 模块。
 
 运行大概需要 10-30 分钟，在某一个步骤如超过 5 分钟，重启手机再来一遍兴许是更好的选择。
 

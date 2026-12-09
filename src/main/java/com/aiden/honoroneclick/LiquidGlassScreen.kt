@@ -954,7 +954,7 @@ private fun SoftRebootButton(
         I18n.t("04 软重启（需先完成 03）")
     }
     val hint = if (state.rootReady) {
-        I18n.t("软重启会重启 Android 系统服务，当前临时 root 会失效。")
+        I18n.t("软重启只重启 Android 系统服务，不会卸载内核模块；应用会关闭，重新打开后可再次验收 root。")
     } else {
         I18n.t("完成 03 后可执行软重启。")
     }

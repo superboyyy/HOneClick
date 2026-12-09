@@ -197,6 +197,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                     }
                 });
                 new Thread(this::refreshKernelProfile, "honor-kernel-profile").start();
+                new Thread(this::refreshRootState, "honor-root-state").start();
             } else if (ping) {
                 ui.post(() -> {
                     uiState.updateShizuku("待授权", false, StatusTone.WARNING);
@@ -296,7 +297,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 HapticFeedbackConstants.CONFIRM);
         new AlertDialog.Builder(this)
                 .setTitle(I18n.t("04 软重启"))
-                .setMessage(I18n.t("软重启会重启 Android 系统服务，当前临时 root 会失效。"))
+                .setMessage(I18n.t("软重启只重启 Android 系统服务，不会卸载内核模块；应用会关闭，重新打开后可再次验收 root。"))
                 .setPositiveButton(I18n.t("软重启"),
                         (dialog, which) -> performSoftReboot())
                 .setNegativeButton(I18n.t("取消"), null)
@@ -363,6 +364,29 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                             I18n.t("当前内核不在支持列表，已禁止启动：") + kernel,
                             StatusTone.ERROR, false);
                 }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void refreshRootState() {
+        try {
+            if (busy || uiState.getRootReady()) return;
+            if (!Shizuku.pingBinder() || Shizuku.checkSelfPermission()
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                return;
+            String live = probe("grep -qi kernelsu /proc/modules && echo LIVE || echo OFF").trim();
+            if (!"LIVE".equals(live)) return;
+            String id = probe("timeout 5 /system/bin/su -c id 2>/dev/null").trim();
+            if (!id.contains("uid=0(root)")) return;
+            ui.post(() -> {
+                if (busy || uiState.getRootReady()) return;
+                uiState.setRootReady(true);
+                uiState.updateManager("运行中", isOfficialManagerInstalled(), StatusTone.SUCCESS);
+                uiState.setStatus("Root 已就绪",
+                        I18n.t("复用本次启动已加载的模块"),
+                        StatusTone.SUCCESS, true);
+                log("检测到已加载的 " + manager.getDisplayName() + " 模块，root 仍可用");
             });
         } catch (Throwable ignored) {
         }
