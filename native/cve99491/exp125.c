@@ -199,9 +199,10 @@ static int collect_site_pid(const unsigned char *buf, size_t used,
             seen++;
         }
         if (pid >= 0 && rpid != pid) continue;
-        /* The trace reports the slab cache object size, which can be
-         * sizeof(struct cred) rounded up by 8 bytes on some KMIs. */
-        if (req != bytes && req != bytes + 8) continue;
+        /* The trace reports the slab cache object size.  sizeof(struct
+         * cred) can be rounded up by 8 bytes (0xb8 -> 0xc0) or by 16
+         * bytes (0xb0 -> 0xc0) depending on the KMI. */
+        if (req != bytes && req != bytes + 8 && req != bytes + 16) continue;
         if ((ptr >> 48) != 0xffff || (ptr & 7)) continue;
         if (n < cap) out[n++] = ptr;
     }
