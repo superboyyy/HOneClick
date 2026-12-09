@@ -317,17 +317,21 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         if (softRebooting || !uiState.getRootReady()) return;
         softRebooting = true;
         clearSoftRebootPending();
-        log("正在软重启：setprop ctl.restart zygote");
+        log("正在软重启：ksud soft-reboot");
         uiState.setStatus("正在软重启",
                 "正在重启 Android 系统服务…", StatusTone.RUNNING, true);
         new Thread(() -> {
             try {
                 String out = shell(
-                        "timeout 15 /system/bin/su -c 'setprop ctl.restart zygote' 2>&1");
+                        "timeout 60 /system/bin/su -c '"
+                                + "if [ -x /data/adb/ksud ]; then "
+                                + "/data/adb/ksud soft-reboot; "
+                                + "else setprop ctl.restart zygote; fi' 2>&1");
                 String trimmed = out.trim();
                 String lower = trimmed.toLowerCase();
                 if (lower.contains("permission denied") || lower.contains("not found")
-                        || lower.contains("no such file") || lower.contains("failed")) {
+                        || lower.contains("no such file") || lower.contains("operation not permitted")
+                        || lower.contains("skip soft_reboot")) {
                     softRebooting = false;
                     logError("软重启失败：" + trimmed);
                     ui.post(() -> uiState.setStatus(
