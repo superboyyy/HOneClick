@@ -20,4 +20,6 @@ cred_group=0x98
 cred_fsuid=0x1c
 tec_tp_flag=0x10
 tef_flags=0x41
+spray_xattr=0
+spray_tty=1
 spray_key=0
