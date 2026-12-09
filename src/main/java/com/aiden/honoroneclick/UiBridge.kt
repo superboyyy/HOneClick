@@ -171,11 +171,12 @@ data class LogEntry(
 data class UiText(val key: String, val args: List<String> = emptyList()) {
     fun resolve(): String {
         val template = I18n.t(key)
-        return if (args.isEmpty()) {
+        val text = if (args.isEmpty()) {
             template
         } else {
             String.format(Locale.ROOT, template, *args.toTypedArray())
         }
+        return I18n.dynamic(text)
     }
 
     companion object {
@@ -462,6 +463,7 @@ class UiState {
     var stages by mutableStateOf<List<StageProgress>>(emptyList())
     var busy by mutableStateOf(false)
     var rootReady by mutableStateOf(false)
+    var softRebootPending by mutableStateOf(false)
 
     val model: String =
         Build.MODEL?.uppercase(Locale.ROOT) ?: "UNKNOWN"
