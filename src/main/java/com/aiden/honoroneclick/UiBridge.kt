@@ -397,6 +397,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         )
     ).filter { it.version.startsWith("5.15.194-") }
+        .mapIndexed { index, spec -> spec.copy(index = index + 1) }
 
     @JvmStatic
     fun find(kernel: String?): SupportedKernelSpec? {
