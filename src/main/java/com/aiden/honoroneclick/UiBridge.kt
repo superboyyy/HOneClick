@@ -208,6 +208,7 @@ data class SupportedKernelSpec(
 )
 
 object SupportedKernels {
+    // 2.1 Alpha 3 dedicated test build: keep only the 5.15.194 kernel family.
     val entries: List<SupportedKernelSpec> = listOf(
         SupportedKernelSpec(
             index = 1,
@@ -395,7 +396,7 @@ object SupportedKernels {
             symsName = "ko_syms-125.txt",
             lkmName = "ksu-template-125.ko"
         )
-    )
+    ).filter { it.version.startsWith("5.15.194-") }
 
     @JvmStatic
     fun find(kernel: String?): SupportedKernelSpec? {
