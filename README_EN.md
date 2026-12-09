@@ -48,7 +48,7 @@ The app ships the following 17 supported kernel entries. The full version must m
 2. Install and open HOneClick.
 3. Tap `01 SHIZUKU` and grant the app permission in Shizuku.
 4. In step `02`, pick SukiSU / KernelSU / FinaSU from the manager dropdown, then tap “Install Manager”. If it is already installed, use “Open Manager”.
-5. Tap `03 Start Root`. The app keeps the screen on while running; the full flow usually takes 10–30 minutes.
+5. Tap `03 Start Root`. The app keeps the screen on while running; the full flow may take up to 5–10 minutes.
 6. When root succeeds, the app stays on the current screen. If this is the first root of the current boot, `04 Soft Reboot` and “Rooted. Please run 04 Soft Reboot.” are shown.
 7. Tapping `04 Soft Reboot` restarts the Android userspace only and does not unload the kernel module. The app closes; reopen it to continue using the already-loaded root.
 

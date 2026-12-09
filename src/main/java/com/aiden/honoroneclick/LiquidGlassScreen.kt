@@ -913,7 +913,7 @@ private fun StatusPanel(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = I18n.t("屏幕已保持常亮 · 完整流程可能需要 10–30 分钟"),
+                    text = I18n.t("屏幕已保持常亮 · 完整流程最长可能需要 5–10 分钟"),
                     color = palette.foreground.copy(alpha = 0.88f),
                     fontSize = 11.5.sp,
                     lineHeight = 16.sp

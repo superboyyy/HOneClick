@@ -566,7 +566,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 StatusTone.RUNNING, false);
         setKernelState("检查中", StatusTone.RUNNING);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        log("开始执行。完整流程可能需要 10-30 分钟，屏幕已保持常亮。");
+        log("开始执行。完整流程最长可能需要 5-10 分钟，屏幕已保持常亮。");
         wakeLock.acquire(30 * 60 * 1000L);
         new Thread(this::pipeline, "honor-oneclick").start();
     }
