@@ -25,7 +25,6 @@ object I18n {
         "03 正在执行提权…" to "03 Rooting…",
         "提权成功，请执行 04 软重启。" to "Rooted. Please run 04 Soft Reboot.",
         "04 软重启" to "04 Soft Reboot",
-        "04 软重启（需先完成 03）" to "04 Soft Reboot (Complete 03 first)",
         "98260 CLI 等价路径：跳过预检，启动后静默等待。" to "98260 CLI equivalent path: skipping pre-check, waiting silently after launch.",
         "98260 KASLR 探针没有得到有效 site" to "98260 KASLR probe did not obtain a valid site",
         "98260 root 通道已就绪：" to "98260 root channel ready: ",
@@ -55,9 +54,8 @@ object I18n {
         "不适用" to "N/A",
         "不支持的内核" to "Unsupported Kernel",
         "取消" to "Cancel",
-        "完成 03 后可执行软重启。" to "Complete 03 to enable soft reboot.",
-        "仅用于个人设备的安全研究，请勿用于非法用途" to "For security research on personal devices only. Do not use for illegal purposes.",
-        "使用本应用可能存在风险，请自行评估并承担相应风险" to "Using this application may carry risks. Please evaluate and assume the risks yourself.",
+        "仅用于个人设备的安全研究，请勿用于非法用途" to "For security research on personal devices only.\nDo not use for illegal purposes.",
+        "使用本应用可能存在风险，请自行评估并承担相应风险" to "Using this application may carry risks.\nPlease evaluate and assume the risks yourself.",
         "先通过无线调试启动原版 Shizuku 服务" to "Start the official Shizuku service via Wireless Debugging first",
         "全部" to "All",
         "公开 AIDL 通道可用，可以开始提权流程" to "Public AIDL channel is available; ready to start privilege escalation",
@@ -97,7 +95,11 @@ object I18n {
         "已打开系统安装页，请确认安装官方 " to "System installer opened, please confirm installing official ",
         "已授权" to "Authorized",
         "已提权" to "Rooted",
-        "已检测到官方 " to "Detected official:  ",
+        "已检测到官方 " to "Detected official: ",
+        "检测到已加载的 " to "Detected loaded ",
+        " 模块，root 仍可用" to " module; root still available",
+        "已停留在 HOneClick；可在 02 打开 " to "Stayed in HOneClick; open ",
+        " 管理器。" to " manager from 02.",
         "已清理本次临时目录与暂存文件。" to "Cleaned up temporary directory and staging files.",
         "已请求 Shizuku 权限，请在系统授权页允许。" to "Shizuku permission requested; please allow it on the system authorization page.",
         "已选择 " to "Selected ",
@@ -107,7 +109,7 @@ object I18n {
         "开始提权" to "Start Root",
         "异常" to "Error",
         "当前内核" to "Current Kernel",
-        "当前内核不支持 CVE-2026-99491：" to "Current kernel does not support CVE-2026-99491：",
+        "当前内核不支持 CVE-2026-99491：" to "Current kernel does not support CVE-2026-99491: ",
         "当前内核不支持所选利用链：" to "Current kernel does not support the selected exploit chain: ",
         "当前内核不在支持列表" to "Kernel not supported",
         "当前内核不在支持列表，已禁止启动：" to "Current kernel is not in the supported list; start blocked: ",
@@ -130,20 +132,19 @@ object I18n {
         "提权未完成" to "Root incomplete",
         "支持的内核" to "Supported Kernels",
         "收起" to "Collapse",
-        "无法创建可写工作目录：" to "Unable to create writable working directory：",
+        "无法创建可写工作目录：" to "Unable to create writable working directory: ",
         "无法创建安装缓存目录" to "Unable to create installer cache directory",
-        "无法启动 Shizuku 安装器：" to "Failed to launch Shizuku: ",
-        "无法启动管理器安装器：" to "manager signature or version mismatch",
+        "无法启动 Shizuku 安装器：" to "Failed to launch Shizuku installer: ",
+        "无法启动管理器安装器：" to "Failed to launch manager installer: ",
         "无法读取 Shizuku binder" to "Unable to read Shizuku binder",
         "普通 shell su 验收失败；请重启设备后重新提权，避免复用旧 " to "Normal shell su verification failed; please reboot the device and re-escalate to avoid reusing old ",
         "暂无错误日志" to "No error logs",
         "管理器" to "Manager",
-        "* FinaSU 为实验性管理器" to "* FinaSU is experimental",
         "已切换管理器：" to "Manager switched: ",
         "最终利用链：" to "Final exploit chain: ",
         "未加载" to "Not Loaded",
         "未安装" to "Not Installed",
-        "未安装：" to "Not installed：",
+        "未安装：" to "Not installed: ",
         "未完成" to "Incomplete",
         "未就绪" to "Not Ready",
         "未知" to "Unknown",
@@ -158,7 +159,7 @@ object I18n {
         "检测到活动中的 98260 rootd，但 root 通道不可用；请重启设备后重试" to "Active 98260 rootd detected, but the root channel is unavailable; please reboot the device and try again",
         "模块已加载" to "Module Loaded",
         "模块未加载" to "Module Not Loaded",
-        "模块符号补丁为空（未定义=" to "Module symbol patch is empty（undefined=",
+        "模块符号补丁为空（未定义=" to "Module symbol patch is empty (undefined=",
         "正在准备提权" to "Preparing root",
         "正在执行提权" to "Rooting",
         "正在接管 " to "Taking over ",
@@ -196,17 +197,30 @@ object I18n {
         "运行日志" to "Logs",
         "进行中" to "In Progress",
         "远程进程仍在运行" to "Remote process is still running",
-        "酷安 @熠寻" to "CoolApk @Yixun",
+        "酷安 @熠寻" to "CoolApk @熠寻",
         "重置" to "Reset",
         "错误" to "Errors",
         "限时等待远程进程失败" to "Timed wait for remote process failed",
         "需初始化" to "Needs Init",
-        "）但 root 通道不可用；请重启设备，不要重复启动" to "）but root channel is unavailable; please reboot device, do not relaunch",
-        "，匹配=" to "，matched=",
+        "）但 root 通道不可用；请重启设备，不要重复启动" to ") but root channel is unavailable; please reboot the device, do not relaunch",
+        "，匹配=" to ", matched=",
         "；自动路由：" to "; auto route: ",
         "🎉 root 已就绪；已复用当前内核中的 " to "🎉 root ready; reused existing ",
         "🎉 root 成功；利用链 " to "🎉 root succeeded; exploit ",
+        "：" to ": ",
+        "，" to ", ",
+        "。" to ". ",
     )
+
+    private val logFragments: List<String> by lazy {
+        en.keys
+            .filter { it.isNotBlank() }
+            .sortedByDescending { it.length }
+    }
+
+    private val dynamicPattern: Regex by lazy {
+        Regex(logFragments.joinToString("|") { Regex.escape(it) })
+    }
 
     @JvmStatic
     fun setLanguage(lang: AppLanguage) { language = lang }
@@ -216,4 +230,21 @@ object I18n {
 
     @JvmStatic
     fun t(zh: String, enText: String): String = if (language == AppLanguage.EN) enText else zh
+
+    /**
+     * Dynamic strings (log lines, progress stage titles) are built from
+     * fragments, so translate by exact match first and then by replacing the
+     * longest known fragments.
+     */
+    @JvmStatic
+    fun dynamic(text: String): String {
+        if (language != AppLanguage.EN) return text
+        en[text]?.let { return it }
+        return dynamicPattern.replace(text) { match ->
+            en[match.value] ?: match.value
+        }
+    }
+
+    @JvmStatic
+    fun log(text: String): String = dynamic(text)
 }
