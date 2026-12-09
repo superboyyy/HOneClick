@@ -14,7 +14,6 @@ HOneClick is an experimental temporary-root and security-research tool for Honor
 - **Exact kernel matching**: only complete kernel builds in the built-in support list may start. Unsupported kernels are rejected without falling back to a default exploit chain.
 - **Multiple managers**: the `multi` build bundles SukiSU, KernelSU, and FinaSU (SukiSU by default) and lets you pick one from a floating dropdown in step `02`.
 - **Temporary root**: root is valid only for the current kernel boot. A full reboot removes it; a soft reboot does not unload the kernel module.
-- **First-root soft-reboot prompt**: `04 Soft Reboot` and its related prompts appear only after the first successful root in a boot, and are not shown again after the soft reboot completes.
 - **Chinese and English UI/logs**: the UI, status, progress stages, and runtime logs follow the selected language. Technical output (commands, paths, `stderr`, etc.) is left as-is.
 - **No network permission**: the main app does not request `INTERNET` and contains no telemetry, ads, or accounts.
 
@@ -49,8 +48,8 @@ The app ships the following 17 supported kernel entries. The full version must m
 3. Tap `01 SHIZUKU` and grant the app permission in Shizuku.
 4. In step `02`, pick SukiSU / KernelSU / FinaSU from the manager dropdown, then tap “Install Manager”. If it is already installed, use “Open Manager”.
 5. Tap `03 Start Root`. The app keeps the screen on while running; the full flow may take up to 5–10 minutes.
-6. When root succeeds, the app stays on the current screen. If this is the first root of the current boot, `04 Soft Reboot` and “Rooted. Please run 04 Soft Reboot.” are shown.
-7. Tapping `04 Soft Reboot` restarts the Android userspace only and does not unload the kernel module. The app closes; reopen it to continue using the already-loaded root.
+6. When root succeeds, the app stays on the current screen and the `03` button changes to “04 Rooted. Please soft reboot in the manager.”
+7. Perform the soft reboot in the selected root manager; the app no longer provides its own soft reboot button.
 
 If a step makes no progress for more than 5 minutes, reboot the device and try again. After a `98260` reclaim failure, do not retry immediately: the app parks the UAF process and the device must be rebooted first.
 

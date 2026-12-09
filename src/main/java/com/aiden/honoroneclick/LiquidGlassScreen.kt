@@ -308,15 +308,6 @@ fun LiquidGlassScreen(state: UiState, actions: UiActions) {
                     onClick = actions::onStartRoot
                 )
             }
-            if (state.softRebootPending && state.rootReady) {
-                item(key = "soft_reboot") {
-                    SoftRebootButton(
-                        state = state,
-                        actions = actions,
-                        palette = palette
-                    )
-                }
-            }
             if (state.stages.isNotEmpty()) {
                 item(key = "stages") {
                     StageProgressPanel(
@@ -1007,8 +998,7 @@ private fun PrimaryActionButton(
     }
     val label = when {
         state.busy -> I18n.t("03 正在执行提权…")
-        state.rootReady && state.softRebootPending -> I18n.t("提权成功，请执行 04 软重启。")
-        state.rootReady -> I18n.t("Root 已就绪")
+        state.rootReady -> I18n.t("04 提权成功，请至管理器中进行「软重启」")
         !kernelSupported -> I18n.t("当前内核不在支持列表")
         ready -> I18n.t("03 开始提权")
         else -> I18n.t("03 开始提权（需先完成 01）")
@@ -1077,47 +1067,9 @@ private fun PrimaryActionButton(
             Text(
                 text = label,
                 color = textColor,
-                fontSize = 16.sp,
+                fontSize = if (state.rootReady) 14.sp else 16.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.2.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun SoftRebootButton(
-    state: UiState,
-    actions: UiActions,
-    palette: GlassPalette
-) {
-    val enabled = state.rootReady && !state.busy
-    val label = I18n.t("04 软重启")
-    Column(Modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .clip(CapsuleShape)
-                .background(
-                    if (enabled) palette.innerFill
-                    else palette.innerFill.copy(alpha = palette.innerFill.alpha * 0.55f)
-                )
-                .border(1.dp, palette.innerBorder, CapsuleShape)
-                .clickable(
-                    enabled = enabled,
-                    role = Role.Button,
-                    onClick = actions::onSoftReboot
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = label,
-                color = if (enabled) palette.foreground else palette.muted,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

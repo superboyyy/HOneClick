@@ -1,8 +1,6 @@
 package com.aiden.honoroneclick;
 
-import android.app.AlertDialog;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -13,7 +11,6 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
-import android.os.SystemClock;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.Window;
@@ -50,10 +47,6 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     private static final int REQ_SHIZUKU = 1001;
     private static final String PREFS = "honeclick_prefs";
     private static final String KEY_LANGUAGE = "language";
-    private static final String KEY_ROOT_DONE_UPTIME = "root_done_uptime";
-    private static final String KEY_ROOT_DONE_WALL = "root_done_wall";
-    private static final String KEY_SOFT_REBOOT_PENDING = "soft_reboot_pending";
-    private static final long BOOT_MATCH_TOLERANCE_MS = 2 * 60_000L;
     private static volatile String WORK;
     private static final String CVE_98260_ROOT_SOCKET_PREFIX =
             "/data/local/tmp/cve98260-root-";
@@ -123,9 +116,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     private UiState uiState;
     private int progressValue = 4;
     private volatile boolean busy;
-    private volatile boolean softRebooting;
     private volatile String cve98260RootSocket;
-    private volatile boolean rootDoneThisBoot;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -146,7 +137,6 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 ? AppLanguage.EN : AppLanguage.ZH;
         I18n.setLanguage(language);
         uiState.updateLanguage(language);
-        restoreSoftRebootState();
         refreshManagerStatus();
         ComposeView composeView = new ComposeView(this);
         ComposeBridge.attach(composeView, uiState, this);
@@ -300,62 +290,6 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     }
 
     @Override
-    public void onSoftReboot() {
-        if (busy || softRebooting || !uiState.getRootReady()) return;
-        getWindow().getDecorView().performHapticFeedback(
-                HapticFeedbackConstants.CONFIRM);
-        new AlertDialog.Builder(this)
-                .setTitle(I18n.t("04 软重启"))
-                .setMessage(I18n.t("软重启只重启 Android 系统服务，不会卸载内核模块；应用会关闭，重新打开后可再次验收 root。"))
-                .setPositiveButton(I18n.t("软重启"),
-                        (dialog, which) -> performSoftReboot())
-                .setNegativeButton(I18n.t("取消"), null)
-                .show();
-    }
-
-    private void performSoftReboot() {
-        if (softRebooting || !uiState.getRootReady()) return;
-        softRebooting = true;
-        clearSoftRebootPending();
-        log("正在软重启：管理器 ksud + debug su -g");
-        uiState.setStatus("正在软重启",
-                "正在重启 Android 系统服务…", StatusTone.RUNNING, true);
-        new Thread(() -> {
-            try {
-                stageAsset("sukisu-ksud",
-                        "/data/local/tmp/honeclick-ksud", "755");
-                String out = shell(
-                        "printf '%s\\n' '/data/local/tmp/honeclick-ksud soft-reboot' "
-                                + "| /data/local/tmp/honeclick-ksud debug su -g 2>&1");
-                String trimmed = out.trim();
-                String lower = trimmed.toLowerCase();
-                if (lower.contains("permission denied") || lower.contains("not found")
-                        || lower.contains("no such file") || lower.contains("operation not permitted")
-                        || lower.contains("skip soft_reboot")) {
-                    softRebooting = false;
-                    logError("软重启失败：" + trimmed);
-                    ui.post(() -> uiState.setStatus(
-                            "软重启失败", UiText.of("%s", trimmed),
-                            StatusTone.ERROR, false));
-                    return;
-                }
-                if (!trimmed.isEmpty()) log(trimmed);
-                softRebooting = false;
-                ui.post(() -> uiState.setStatus(
-                        "软重启命令已发送",
-                        "如果系统没有重启，请检查 root 权限。",
-                        StatusTone.WARNING, false));
-            } catch (Throwable t) {
-                softRebooting = false;
-                logError("软重启失败：" + t);
-                ui.post(() -> uiState.setStatus(
-                        "软重启失败", UiText.of("%s", String.valueOf(t)),
-                        StatusTone.ERROR, false));
-            }
-        }, "honor-soft-reboot").start();
-    }
-
-    @Override
     public void onSelectExploit(ExploitChoice choice) {
         SupportedKernelSpec spec = uiState.getMatchedKernel();
         if (spec == null) return;
@@ -384,57 +318,6 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         }
     }
 
-    private boolean isSameBoot(long savedUptime, long savedWall) {
-        if (savedUptime <= 0L || savedWall <= 0L) return false;
-        long uptimeDelta = SystemClock.elapsedRealtime() - savedUptime;
-        long wallDelta = System.currentTimeMillis() - savedWall;
-        return uptimeDelta >= 0
-                && Math.abs(uptimeDelta - wallDelta) <= BOOT_MATCH_TOLERANCE_MS;
-    }
-
-    private void restoreSoftRebootState() {
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        boolean sameBoot = isSameBoot(
-                prefs.getLong(KEY_ROOT_DONE_UPTIME, -1L),
-                prefs.getLong(KEY_ROOT_DONE_WALL, -1L));
-        if (!sameBoot) {
-            prefs.edit()
-                    .remove(KEY_ROOT_DONE_UPTIME)
-                    .remove(KEY_ROOT_DONE_WALL)
-                    .remove(KEY_SOFT_REBOOT_PENDING)
-                    .apply();
-            rootDoneThisBoot = false;
-            uiState.setSoftRebootPending(false);
-            return;
-        }
-        rootDoneThisBoot = true;
-        uiState.setSoftRebootPending(
-                prefs.getBoolean(KEY_SOFT_REBOOT_PENDING, false));
-    }
-
-    /**
-     * The soft reboot prompt is only meaningful for the first root in a kernel
-     * boot. A soft reboot keeps the kernel uptime, so the saved marker stays
-     * valid until a full reboot resets it.
-     */
-    private void markFirstRootOfBoot() {
-        if (rootDoneThisBoot) return;
-        rootDoneThisBoot = true;
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                .putLong(KEY_ROOT_DONE_UPTIME, SystemClock.elapsedRealtime())
-                .putLong(KEY_ROOT_DONE_WALL, System.currentTimeMillis())
-                .putBoolean(KEY_SOFT_REBOOT_PENDING, true)
-                .apply();
-        ui.post(() -> uiState.setSoftRebootPending(true));
-    }
-
-    private void clearSoftRebootPending() {
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                .putBoolean(KEY_SOFT_REBOOT_PENDING, false)
-                .apply();
-        ui.post(() -> uiState.setSoftRebootPending(false));
-    }
-
     private void refreshRootState() {
         try {
             if (busy || uiState.getRootReady()) return;
@@ -445,16 +328,6 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             if (!"LIVE".equals(live)) return;
             String id = probe("timeout 5 /system/bin/su -c id 2>/dev/null").trim();
             if (!id.contains("uid=0(root)")) return;
-            if (!rootDoneThisBoot) {
-                // Root was already live before this app started (e.g. after an
-                // update); it is not a fresh first root, so no soft reboot prompt.
-                rootDoneThisBoot = true;
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                        .putLong(KEY_ROOT_DONE_UPTIME, SystemClock.elapsedRealtime())
-                        .putLong(KEY_ROOT_DONE_WALL, System.currentTimeMillis())
-                        .putBoolean(KEY_SOFT_REBOOT_PENDING, false)
-                        .apply();
-            }
             ui.post(() -> {
                 if (busy || uiState.getRootReady()) return;
                 uiState.setRootReady(true);
@@ -963,7 +836,6 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     }
 
     private void finishRoot(ExploitChoice route, boolean reused) {
-        markFirstRootOfBoot();
         cleanupStagingAfterSuccess();
         setKernelState("运行中", StatusTone.SUCCESS);
         stage("完成", 100);

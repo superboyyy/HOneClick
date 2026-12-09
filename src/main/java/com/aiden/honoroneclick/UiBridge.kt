@@ -463,7 +463,6 @@ class UiState {
     var stages by mutableStateOf<List<StageProgress>>(emptyList())
     var busy by mutableStateOf(false)
     var rootReady by mutableStateOf(false)
-    var softRebootPending by mutableStateOf(false)
 
     val model: String =
         Build.MODEL?.uppercase(Locale.ROOT) ?: "UNKNOWN"
@@ -593,7 +592,6 @@ interface UiActions {
     fun onConnectShizuku()
     fun onOpenKernelSu()
     fun onStartRoot()
-    fun onSoftReboot()
     fun onSelectExploit(choice: ExploitChoice)
     fun onClearLogs()
     fun onSelectManager(key: String)

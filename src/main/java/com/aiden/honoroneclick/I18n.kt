@@ -25,6 +25,7 @@ object I18n {
         "03 正在执行提权…" to "03 Rooting…",
         "提权成功，请执行 04 软重启。" to "Rooted. Please run 04 Soft Reboot.",
         "04 软重启" to "04 Soft Reboot",
+        "04 提权成功，请至管理器中进行「软重启」" to "04 Rooted. Please soft reboot in the manager.",
         "98260 CLI 等价路径：跳过预检，启动后静默等待。" to "98260 CLI equivalent path: skipping pre-check, waiting silently after launch.",
         "98260 KASLR 探针没有得到有效 site" to "98260 KASLR probe did not obtain a valid site",
         "98260 root 通道已就绪：" to "98260 root channel ready: ",
