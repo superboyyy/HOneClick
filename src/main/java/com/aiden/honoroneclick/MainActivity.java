@@ -837,6 +837,16 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         }
     }
 
+    private void logLastLines(String text, int max) {
+        String[] lines = text.split("\\r?\\n");
+        int start = Math.max(0, lines.length - max);
+        for (int i = start; i < lines.length; i++) {
+            String trimmed = lines[i].trim();
+            if (trimmed.isEmpty()) continue;
+            log("  " + (trimmed.length() > 220 ? trimmed.substring(0, 220) + "…" : trimmed));
+        }
+    }
+
     private void finishRoot(ExploitChoice route, boolean reused) {
         cleanupStagingAfterSuccess();
         setKernelState("运行中", StatusTone.SUCCESS);
@@ -1307,6 +1317,12 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         if (spec.getProfileAsset().isEmpty())
             throw new IllegalStateException("当前内核缺少 99235 profile：" + kernel);
 
+        String previousLog = shell("cat /data/local/tmp/99235-progress.log 2>/dev/null || true").trim();
+        if (!previousLog.isEmpty()) {
+            log("上次 99235 进度（若上次设备重启，这就是重启前最后的日志）：");
+            logLastLines(previousLog, 40);
+        }
+
         stage("准备 CVE-2026-99235 组件");
         String buildLabel = spec.getExpAsset().startsWith("exp/")
                 ? spec.getExpAsset().substring(4) : "";
@@ -1346,8 +1362,14 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 + " CVE99235_KO=" + WORK + "/ksu-patched-125.ko"
                 + " ./exp99235 0x" + Long.toHexString(slide) + " 2>&1");
         logImportantLines(out, "");
-        if (!out.contains("finit_module=0"))
+        if (!out.contains("finit_module=0")) {
+            String liveLog = shell("cat /data/local/tmp/99235-progress.log 2>/dev/null || true").trim();
+            if (!liveLog.isEmpty()) {
+                log("99235 最后进度：");
+                logLastLines(liveLog, 40);
+            }
             throw new IllegalStateException("CVE-2026-99235 模块加载失败");
+        }
 
         stage("初始化 " + manager.getDisplayName() + " 用户态");
         String grant = initializeKernelSU();
