@@ -524,7 +524,11 @@ public final class MainActivity extends ComponentActivity implements UiActions {
             }
 
             if (route == ExploitChoice.CVE_98260) {
-                runCve98260Pipeline(kernel);
+                if (kernel.contains("g853eb7b6b965")) {
+                    runCve98260EliPipeline(kernel);
+                } else {
+                    runCve98260Pipeline(kernel);
+                }
             } else if (route == ExploitChoice.CVE_99491) {
                 runCve99491Pipeline(kernel);
             } else if (route == ExploitChoice.CVE_99235) {
@@ -1304,6 +1308,109 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         logImportantLines(out, "");
         if (!out.contains("LOADKSU DONE module_live=1"))
             throw new IllegalStateException("99491 permissive/模块加载失败");
+
+        stage("初始化 " + manager.getDisplayName() + " 用户态");
+        String grant = initializeKernelSU();
+        log(grant.trim());
+    }
+
+    private int managerUapiForUar() {
+        String key = manager.getKey();
+        if ("kernelsu".equals(key)) return 5;   // v3.3.1
+        if ("sukisu".equals(key)) return 7;     // v4.3.0-r2
+        if ("finasu".equals(key)) return 7;     // v1.8.2
+        return 6;
+    }
+
+    private String execRootSocket(String cmd, int timeoutMs) {
+        try (java.net.Socket socket = new java.net.Socket()) {
+            socket.connect(new java.net.InetSocketAddress("127.0.0.1", 14444), 3000);
+            socket.setSoTimeout(timeoutMs);
+            java.io.OutputStream out = socket.getOutputStream();
+            out.write((cmd + "\n").getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            socket.shutdownOutput();
+            java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+            byte[] chunk = new byte[4096];
+            int n;
+            while ((n = socket.getInputStream().read(chunk)) > 0) {
+                buf.write(chunk, 0, n);
+            }
+            return buf.toString(StandardCharsets.UTF_8.name());
+        } catch (Throwable t) {
+            throw new IllegalStateException("root socket 14444 失败：" + t.getMessage());
+        }
+    }
+
+    private void logTimerProgress(String delta) {
+        for (String line : delta.split("\\r?\\n")) {
+            String t = line.trim();
+            if (t.isEmpty()) continue;
+            if (t.contains("[fake]") || t.contains("[ksu]") || t.contains("KSU_")
+                    || t.contains("hit=") || t.contains("fake cred")
+                    || t.contains("panic_on_warn") || t.contains("parking")
+                    || t.contains("kernel profile") || t.contains("late-load")
+                    || t.contains("[-]") || t.contains("[+]")) {
+                log("  " + (t.length() > 220 ? t.substring(0, 220) + "…" : t));
+            }
+        }
+    }
+
+    private void runCve98260EliPipeline(String kernel) throws Exception {
+        stage("准备 CVE-2026-98260 组件");
+        String pkg = manager.getPackageName();
+        String pmPath = shell("pm path " + pkg + " 2>/dev/null || true").trim();
+        if (!pmPath.contains("package:")) {
+            throw new IllegalStateException("98260 late-load 需要已安装的 "
+                    + manager.getDisplayName() + " 管理器，请先在 02 安装管理器");
+        }
+        String dir = "/data/local/tmp/honor-98260-eli";
+        shell("mkdir -p " + dir + " && chmod 755 " + dir);
+        String parked = probe("pidof timer 2>/dev/null").trim();
+        if (!parked.isEmpty()) {
+            throw new IllegalStateException("检测到已有 98260 timer 进程（pid " + parked
+                    + "）；一次开机只能执行一次，请重启设备后再试");
+        }
+        stageAsset("98260/timer-5.15.194-ELI", dir + "/timer", "755");
+
+        stage("执行 CVE-2026-98260 凭证链");
+        String start = shell("cd " + dir + " && rm -f timer.log && ("
+                + "WYSSE_MANAGER_PKG='" + pkg
+                + "' /system/bin/setsid ./timer fake > timer.log 2>&1 </dev/null &) && echo STARTED");
+        if (!start.contains("STARTED")) {
+            throw new IllegalStateException("98260 timer 启动失败");
+        }
+        long deadline = System.currentTimeMillis() + 15 * 60 * 1000L;
+        int seen = 0;
+        boolean loaded = false;
+        boolean parkedFailed = false;
+        while (System.currentTimeMillis() < deadline) {
+            Thread.sleep(1500);
+            String all = probe("cat " + dir + "/timer.log 2>/dev/null");
+            if (all == null) all = "";
+            if (all.length() > seen) {
+                String delta = all.substring(seen);
+                seen = all.length();
+                logTimerProgress(delta);
+                if (all.contains("KSU_LOADED")) {
+                    loaded = true;
+                    break;
+                }
+                if (all.contains("parking without reap")) {
+                    parkedFailed = true;
+                    break;
+                }
+                if (all.contains("kernel profile not matched")) break;
+            }
+        }
+        if (!loaded) {
+            throw new IllegalStateException(parkedFailed
+                    ? "98260 已停放进程，无法继续；请完整重启设备后再试"
+                    : "98260 等待 root 超时或 kernel profile 不匹配，请重启设备后再试");
+        }
+        boolean moduleLive = shell(
+                "grep -qi kernelsu /proc/modules && echo LIVE || echo OFF").contains("LIVE");
+        if (!moduleLive) throw new IllegalStateException("98260 late-load 后未检测到 kernelsu 模块");
 
         stage("初始化 " + manager.getDisplayName() + " 用户态");
         String grant = initializeKernelSU();

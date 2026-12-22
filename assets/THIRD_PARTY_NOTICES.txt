@@ -57,3 +57,11 @@ Baseline commit 42e0a5fa958e55026d0e2f25d75468578fb3e8f3
 Licensed under the Mozilla Public License 2.0 (MPL-2.0).
 Embedded binary: assets/exp99235 (modified for HOneClick 5.15.194 ELI/PGS).
 Source and modification notes: research/99235-adapt/ in the HOneClick tree.
+
+WysseTemp CVE-2026-98260 Honor Pad 10 port (timer)
+https://github.com/chipupelasmolokom9-ops/honor-temp-root
+Tested commit 82d3f8e5c64f75ecacf81ff36869e860ca6ea07b
+Embedded binary: assets/98260/timer-5.15.194-ELI (upstream backup/hey3-w09-ab15936612/timer)
+Licensed under the MIT License; see assets/licenses/WysseTemp-MIT.txt and
+assets/licenses/WysseTemp-THIRD_PARTY_NOTICES.md.
+The binary is built for 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612.
