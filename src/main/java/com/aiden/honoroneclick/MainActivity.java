@@ -1487,11 +1487,20 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         log("[+] 143204 竞态命中，root socket 应已就绪");
 
         stage("导出本次开机 kallsyms");
-        String ksOut = execRootSocket(
-                "echo 0 > /proc/sys/kernel/kptr_restrict; "
-                        + "cat /proc/kallsyms > /data/local/tmp/hc_ks_live.txt; "
-                        + "chmod 666 /data/local/tmp/hc_ks_live.txt; "
-                        + "echo KSMEM_LINES=$(wc -l < /data/local/tmp/hc_ks_live.txt)", 60000);
+        String ksOut = null;
+        for (int attempt = 0; attempt < 5; attempt++) {
+            try {
+                ksOut = execRootSocket(
+                        "echo 0 > /proc/sys/kernel/kptr_restrict; "
+                                + "cat /proc/kallsyms > /data/local/tmp/hc_ks_live.txt; "
+                                + "chmod 666 /data/local/tmp/hc_ks_live.txt; "
+                                + "echo KSMEM_LINES=$(wc -l < /data/local/tmp/hc_ks_live.txt)", 60000);
+                break;
+            } catch (Throwable t) {
+                if (attempt == 4) throw t;
+                Thread.sleep(1000);
+            }
+        }
         logImportantLines(ksOut, "");
         if (!ksOut.contains("KSMEM_LINES=")) {
             throw new IllegalStateException("143204 kallsyms 导出失败");

@@ -1378,7 +1378,9 @@ private fun DevicePanel(
             Modifier.fillMaxWidth().padding(top = 9.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            ExploitChoice.entries.forEach { choice ->
+            ExploitChoice.entries
+                .filter { it != ExploitChoice.CVE_99235 || matched?.routes?.contains(it) == true }
+                .forEach { choice ->
                 val compatible = choice == ExploitChoice.AUTO ||
                         matched?.routes?.contains(choice) == true
                 RouteChip(
