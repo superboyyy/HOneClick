@@ -12,4 +12,7 @@ ln -sf /data/adb/ksud /data/adb/ksu/bin/ksud
 R="${HONOR_WORK:-$D}"
 id > "$R/root_id" 2>/dev/null || true
 chmod 644 "$R/root_id" 2>/dev/null || true
+# Fallback for the old Wacom pre-report bug: if the microphone was already
+# muted by a previous run, clear the microphone sensor-privacy switch.
+/system/bin/cmd sensor_privacy disable 0 microphone 2>/dev/null || true
 echo ROOT_STAGE_OK
