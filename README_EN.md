@@ -119,6 +119,7 @@ Shizuku, SukiSU, KernelSU, and FinaSU managers bundled in the APK are separate a
 - After a `98260` reclaim failure, do not retry immediately; reboot the device first.
 - The 5.15.194 ELI route uses the CVE-2026-98260 `timer`; the selected manager must be installed, it gets one attempt per boot, and `parking without reap` requires a full reboot.
 - The 5.15.194 PGS/PGT/PGT20 route uses the CVE-2026-143204 UAR race; after a miss or `QUARANTINE`, reboot instead of retrying in the same boot.
+- The 6.1.157 BVL (`geea2a15bc40e`), FCP (`g0587e0ec075e`), and ROD2 (`gce4c681b9fb2`) kernels enable `CONFIG_MODULE_SIG_FORCE=y`; the 99491 flow zeroes `sig_enforce` through the UAF before module load and uses LKMs patched for each kernel's `task_struct` layout. Full 99491 output is saved to `/data/local/tmp/honeclick-99491-exp.log`.
 - Different system versions, kernel configurations, or partition layouts may break the flow.
 - There is no bootloader unlock, partition flashing, or permanent root.
 

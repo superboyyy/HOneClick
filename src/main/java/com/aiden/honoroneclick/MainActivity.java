@@ -831,13 +831,17 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     }
 
     private void logImportantLines(String text, String prefix) {
+        logImportantLines(text, prefix, 64);
+    }
+
+    private void logImportantLines(String text, String prefix, int limit) {
         int shown = 0;
         for (String line : text.split("\\r?\\n")) {
             String trimmed = line.trim();
             if (trimmed.isEmpty()) continue;
             if (!prefix.isEmpty() && !trimmed.contains(prefix)) continue;
             log("  " + (trimmed.length() > 220 ? trimmed.substring(0, 220) + "…" : trimmed));
-            if (++shown >= 12) return;
+            if (++shown >= limit) return;
         }
     }
 
@@ -1532,11 +1536,26 @@ public final class MainActivity extends ComponentActivity implements UiActions {
                 + " /data/local/tmp/" + devLkm);
 
         stage("执行 CVE-2026-99491 SELinux 提权");
+        String expLog = "/data/local/tmp/honeclick-99491-exp.log";
         String out = shell("cd " + WORK
-                + " && ./" + expName + " --stage pwn --no-avc --spray 512");
-        logImportantLines(out, "");
-        if (!out.contains("LOADKSU DONE module_live=1"))
-            throw new IllegalStateException("99491 permissive/模块加载失败");
+                + " && ./" + expName + " --stage pwn --no-avc --spray 512 2>&1"
+                + " | tee " + expLog);
+        logImportantLines(out, "", 96);
+        if (!out.contains("LOADKSU DONE module_live=1")) {
+            String reason = "";
+            if (out.contains("module signature enforcement")
+                    || out.contains("module sig_enforce")
+                    || out.contains("sig_enforce still enabled")) {
+                reason = "（内核启用模块签名强制，sig_enforce 未能解除）";
+            } else if (out.contains("selinux_state-7 enforce=")
+                    && !out.contains("selinux_state-7 enforce=0")) {
+                reason = "（SELinux permissive 写入失败）";
+            } else if (out.contains("[ksu] finit_module")) {
+                reason = "（finit_module 加载模块失败）";
+            }
+            throw new IllegalStateException("99491 permissive/模块加载失败" + reason
+                    + "；完整输出：" + expLog);
+        }
 
         stage("初始化 " + manager.getDisplayName() + " 用户态");
         String grant = initializeKernelSU();

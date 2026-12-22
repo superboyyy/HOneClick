@@ -64,3 +64,14 @@ __ubsan_handle_cfi_check_fail_abort -> __ubsan_handle_cfi_check_fail
 | `research/99491-125/lkm/sukisu/android15-6.6.ko` | `e95d40f51d5a6aa59f5321a39e704240569c6bd167131a052678a4871984ec3e` |
 | `research/99491-125/lkm/sukisu/android16-6.12.ko` | `9a9e9288c073a0336143b920356f4f8fce4b1615bd053034782bc99bb57929cb` |
 | `research/99491-125/lkm/sukisu/android17-6.18.ko` | `823a82a7a40c46ef3ff19fa3ec58356af794a149399cece09c93ab0ae97d48a2` |
+
+
+## BVL / FCP / ROD2（6.1.157）issue #13 补丁
+
+`BVL`（`6.1.157-android14-11-geea2a15bc40e`）、`FCP`（`g0587e0ec075e`）、`ROD2`（`gce4c681b9fb2`）三个构建：
+
+- 内核配置开启 `CONFIG_MODULE_SIG_FORCE=y`，`sig_enforce` 是 `bool_enable_only`，sysfs 写 0 无效。`generate_model.py` 从内核 ELF 提取 `sig_enforce` 符号地址写入生成源码的 `SIG_ENFORCE_LINK`；`exp125` 在 SELinux permissive 后、释放 `finit_module` 前用 8 字节 UAF 零写清除它。其余 125 构建该宏为 `0`，运行时读取 `/sys/module/module/parameters/sig_enforce`，未开启强制时不动作；开启但缺少地址则直接报错退出。
+- 这三个内核的 `task_struct` 布局（`posix_cputimers` 之前的字段起）比 CGA/CGL/DNP/ROL 大，随 APK 的 android14-6.1 LKM 是按后者编译的。`scripts/patch-99491-lkm.py` 将 SukiSU/KernelSU/FinaSU 的 BVL/FCP/ROD2 125 LKM 中 61（SukiSU）或 53（KernelSU）处 `task_struct` 访问立即数改为 BVL/FCP/ROD2 布局；其余 6.1 构建保持不变。
+- 这三个内核的 `.rodata` `sys_call_table` 槽经 fixmap 写入不生效，导致 `su`/supercall 返回 `ENOSYS`。同一个脚本把 `ksu_syscall_table_hook` 重定向到原 `ksu_syscall_table_unhook` 位置的新 helper：读取槽内原 handler（`__arm64_sys_ni_syscall`）和新的 dispatcher，生成 `b ksu_syscall_dispatcher` 指令，再用 flags=3（icache+dcache）的 `ksu_patch_text` 写入 `__arm64_sys_ni_syscall` 的 `.text` 入口。模块不会被卸载，因此失去 unhook 在当前使用场景可接受。
+
+输入/输出校验：脚本只接受已知的 stock `.text` SHA-256，输出哈希记录在 `ASSET_SHA256SUMS`。此补丁尚未在本仓库环境中用真机复测。

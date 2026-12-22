@@ -119,6 +119,7 @@ python3 scripts/generate-kernel-profile.py kernel.bin \
 - `98260` 回收失败后不能立即重试，必须重启设备。
 - 5.15.194 ELI 使用 CVE-2026-98260 `timer`，需要先安装所选管理器，每次开机只有一次机会，出现 `parking without reap` 后必须完整重启。
 - 5.15.194 PGS/PGT/PGT20 使用 CVE-2026-143204 UAR 竞态，未命中或 `QUARANTINE` 后请完整重启，不要在同一次开机反复重试。
+- `6.1.157` 的 BVL（`geea2a15bc40e`）、FCP（`g0587e0ec075e`）、ROD2（`gce4c681b9fb2`）开启 `CONFIG_MODULE_SIG_FORCE=y`；99491 流程会在加载 LKM 前通过 UAF 清零 `sig_enforce`，并使用按该内核 `task_struct` 布局修补的 LKM。完整 99491 输出保存在 `/data/local/tmp/honeclick-99491-exp.log`。
 - 不同系统版本、内核配置或分区布局可能使流程失效。
 - 不包含 bootloader 解锁、分区刷写或永久 root。
 

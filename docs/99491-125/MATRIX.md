@@ -49,3 +49,5 @@
 - `input_dev` 是 BTF 的 size/num_vals/vals 偏移，用于 fake input_dev。
 - 未在真机运行；root 结果不能据此外推。
 - **PGS/PGT/PGT20（5.15.194 gd1cdcc）真机 2026-12-04：slide 成功，cred trace candidates=0；prepare_creds 内联分配，`cred_link` 不是有效 trace 站点，99491 cred 泄漏不可用。**
+
+- **BVL/FCP/ROD2（6.1.157）开启 `CONFIG_MODULE_SIG_FORCE=y`，且 `task_struct` 布局与 CGA/CGL/DNP/ROL 不同；2.1 后续版本已对 exp/LKM 做 per-kernel 适配（见 `LKM-KMI.md`）。**

@@ -15,6 +15,7 @@
 - `SupportedKernels.entries`：按 `uname -r` 匹配 14 个 125 release + 109/115/117 旧内核
 - `MainActivity.runCve99491Pipeline`：按匹配项 stage 对应 exp、LKM、ko_syms
 - 内核不在支持列表时直接拒绝启动，不再回退到默认 98260 利用链
+- 2026-12 BVL/FCP/ROD2（6.1.157）补充：这些构建开启 `CONFIG_MODULE_SIG_FORCE=y` 且 `task_struct` 布局比其余 6.1.157 构建大；`exp125` 现会检查并清零 `sig_enforce`，对应 LKM 由 `scripts/patch-99491-lkm.py` 修正 task 字段偏移并将 syscall 表钩子改为 `__arm64_sys_ni_syscall` stub 分支
 - `PGS/PGT/PGT20` 的 `5.15.194-android13-8-gd1cdcc28f0f7` 因真机 cred trace 失败，已从支持列表移除；三款共用同一 `uname -r`，一条记录即覆盖全部三款
 - `BKQ-AN10` 的 `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k` 曾因 `req=0xc0` 被旧过滤误杀；2.1-beta 已改为接受 `sizeof + 8`，暂保留支持并等待复测
 
