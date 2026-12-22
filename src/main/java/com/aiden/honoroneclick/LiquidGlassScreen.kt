@@ -1258,6 +1258,7 @@ private fun DevicePanel(
         }
         ExploitChoice.CVE_99491 -> I18n.t("已手动指定 99491 利用链。")
         ExploitChoice.CVE_98260 -> I18n.t("已手动指定 98260 利用链。")
+        ExploitChoice.CVE_143204 -> I18n.t("已手动指定 143204 利用链。")
     }
 
     GlassCard(
@@ -1487,7 +1488,7 @@ private fun RouteChip(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = if (incompatible) "${I18n.t(label)} · ${I18n.t("不适用")}" else I18n.t(label),
+            text = I18n.t(label),
             color = textColor,
             fontSize = if (incompatible) 11.sp else 12.5.sp,
             fontWeight = FontWeight.Bold,

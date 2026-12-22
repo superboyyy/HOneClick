@@ -19,27 +19,28 @@ HOneClick 是一个面向荣耀设备的实验性临时 root 与安全研究工�
 
 ## 已支持内核
 
-应用内置以下 17 条受支持内核记录，完整版本必须与 `uname -r` 精确匹配：
+应用内置以下 18 条受支持内核记录，完整版本必须与 `uname -r` 精确匹配：
 
 | # | 内核版本 | 路由 |
 | --- | --- | --- |
 | 1 | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | 99491 / 98260 |
 | 2 | `6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` | 98260 |
 | 3 | `6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` | 98260 |
-| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99491 |
-| 5 | `6.1.157-android14-11-g0587e0ec075e` | 99491 |
-| 6 | `6.1.157-android14-11-g17aaa32c57d4` | 99491 |
-| 7 | `6.1.157-android14-11-g2089e0a5e930` | 99491 |
-| 8 | `6.1.157-android14-11-gce4c681b9fb2` | 99491 |
-| 9 | `6.1.157-android14-11-ge27fb19dd3b8` | 99491 |
-| 10 | `6.1.157-android14-11-geea2a15bc40e` | 99491 |
-| 11 | `6.1.157-android14-11-gff6ee03ef986` | 99491 |
-| 12 | `6.12.81-android16-6-g52d15df5db87-abogki576042287-4k` | 99491 |
-| 13 | `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k` | 99491 |
-| 14 | `6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k` | 99491 |
-| 15 | `6.6.118-android15-8-gc901ea41aa32-ab15981388-4k` | 99491 |
-| 16 | `6.6.139-android15-8-g160d27909d27-abogki586174352-4k` | 99491 |
-| 17 | `6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k` | 99491 |
+| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 98260 |
+| 5 | `5.15.194-android13-8-gd1cdcc28f0f7` | 143204 |
+| 6 | `6.1.157-android14-11-g0587e0ec075e` | 99491 |
+| 7 | `6.1.157-android14-11-g17aaa32c57d4` | 99491 |
+| 8 | `6.1.157-android14-11-g2089e0a5e930` | 99491 |
+| 9 | `6.1.157-android14-11-gce4c681b9fb2` | 99491 |
+| 10 | `6.1.157-android14-11-ge27fb19dd3b8` | 99491 |
+| 11 | `6.1.157-android14-11-geea2a15bc40e` | 99491 |
+| 12 | `6.1.157-android14-11-gff6ee03ef986` | 99491 |
+| 13 | `6.12.81-android16-6-g52d15df5db87-abogki576042287-4k` | 99491 |
+| 14 | `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k` | 99491 |
+| 15 | `6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k` | 99491 |
+| 16 | `6.6.118-android15-8-gc901ea41aa32-ab15981388-4k` | 99491 |
+| 17 | `6.6.139-android15-8-g160d27909d27-abogki586174352-4k` | 99491 |
+| 18 | `6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k` | 99491 |
 
 ## 使用流程
 
@@ -116,6 +117,8 @@ python3 scripts/generate-kernel-profile.py kernel.bin \
 
 - root 只在本次内核启动周期内有效，完整重启后需要重新提权。
 - `98260` 回收失败后不能立即重试，必须重启设备。
+- 5.15.194 ELI 使用 CVE-2026-98260 `timer`，需要先安装所选管理器，每次开机只有一次机会，出现 `parking without reap` 后必须完整重启。
+- 5.15.194 PGS/PGT/PGT20 使用 CVE-2026-143204 UAR 竞态，未命中或 `QUARANTINE` 后请完整重启，不要在同一次开机反复重试。
 - 不同系统版本、内核配置或分区布局可能使流程失效。
 - 不包含 bootloader 解锁、分区刷写或永久 root。
 
@@ -141,6 +144,8 @@ python3 scripts/generate-kernel-profile.py kernel.bin \
 - [Denver3D](https://github.com/Denver3D)：该项目的贡献者之一，感谢付出。
 - Android Open Source Project、JetBrains 及 Kotlin/Compose 贡献者：AndroidX、Jetpack Compose 及相关基础组件。
 - OnePlus 一键提权与 HyperBreak 的相关研究作者：流程比较、KernelSU 初始化和候选进程方案的研究参考。
+- [chipupelasmolokom9-ops/honor-temp-root (WysseTemp)](https://github.com/chipupelasmolokom9-ops/honor-temp-root)：5.15.194 ELI 的 CVE-2026-98260 `timer` 适配与 SELinux 稳定修复参考。
+- [Origins-Eternity/HAN-Root](https://github.com/Origins-Eternity/HAN-Root)：5.15.194 PGS 的 CVE-2026-143204 UAR 提权与 LKM 加载参考。
 
 ## 许可证
 

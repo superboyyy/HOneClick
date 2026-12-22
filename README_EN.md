@@ -19,27 +19,28 @@ HOneClick is an experimental temporary-root and security-research tool for Honor
 
 ## Supported Kernels
 
-The app ships the following 17 supported kernel entries. The full version must match `uname -r` exactly:
+The app ships the following 18 supported kernel entries. The full version must match `uname -r` exactly:
 
 | # | Kernel | Route |
 | --- | --- | --- |
 | 1 | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | 99491 / 98260 |
 | 2 | `6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` | 98260 |
 | 3 | `6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` | 98260 |
-| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99491 |
-| 5 | `6.1.157-android14-11-g0587e0ec075e` | 99491 |
-| 6 | `6.1.157-android14-11-g17aaa32c57d4` | 99491 |
-| 7 | `6.1.157-android14-11-g2089e0a5e930` | 99491 |
-| 8 | `6.1.157-android14-11-gce4c681b9fb2` | 99491 |
-| 9 | `6.1.157-android14-11-ge27fb19dd3b8` | 99491 |
-| 10 | `6.1.157-android14-11-geea2a15bc40e` | 99491 |
-| 11 | `6.1.157-android14-11-gff6ee03ef986` | 99491 |
-| 12 | `6.12.81-android16-6-g52d15df5db87-abogki576042287-4k` | 99491 |
-| 13 | `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k` | 99491 |
-| 14 | `6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k` | 99491 |
-| 15 | `6.6.118-android15-8-gc901ea41aa32-ab15981388-4k` | 99491 |
-| 16 | `6.6.139-android15-8-g160d27909d27-abogki586174352-4k` | 99491 |
-| 17 | `6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k` | 99491 |
+| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 98260 |
+| 5 | `5.15.194-android13-8-gd1cdcc28f0f7` | 143204 |
+| 6 | `6.1.157-android14-11-g0587e0ec075e` | 99491 |
+| 7 | `6.1.157-android14-11-g17aaa32c57d4` | 99491 |
+| 8 | `6.1.157-android14-11-g2089e0a5e930` | 99491 |
+| 9 | `6.1.157-android14-11-gce4c681b9fb2` | 99491 |
+| 10 | `6.1.157-android14-11-ge27fb19dd3b8` | 99491 |
+| 11 | `6.1.157-android14-11-geea2a15bc40e` | 99491 |
+| 12 | `6.1.157-android14-11-gff6ee03ef986` | 99491 |
+| 13 | `6.12.81-android16-6-g52d15df5db87-abogki576042287-4k` | 99491 |
+| 14 | `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k` | 99491 |
+| 15 | `6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k` | 99491 |
+| 16 | `6.6.118-android15-8-gc901ea41aa32-ab15981388-4k` | 99491 |
+| 17 | `6.6.139-android15-8-g160d27909d27-abogki586174352-4k` | 99491 |
+| 18 | `6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k` | 99491 |
 
 ## Usage
 
@@ -116,6 +117,8 @@ Shizuku, SukiSU, KernelSU, and FinaSU managers bundled in the APK are separate a
 
 - Root is valid only for the current kernel boot; a full reboot requires a new root run.
 - After a `98260` reclaim failure, do not retry immediately; reboot the device first.
+- The 5.15.194 ELI route uses the CVE-2026-98260 `timer`; the selected manager must be installed, it gets one attempt per boot, and `parking without reap` requires a full reboot.
+- The 5.15.194 PGS/PGT/PGT20 route uses the CVE-2026-143204 UAR race; after a miss or `QUARANTINE`, reboot instead of retrying in the same boot.
 - Different system versions, kernel configurations, or partition layouts may break the flow.
 - There is no bootloader unlock, partition flashing, or permanent root.
 
@@ -141,6 +144,8 @@ Report security issues privately as described in [SECURITY.md](SECURITY.md) inst
 - [Denver3D](https://github.com/Denver3D): one of the project's contributors — thank you for your work.
 - Android Open Source Project, JetBrains, and the Kotlin/Compose contributors: AndroidX, Jetpack Compose, and related foundations.
 - The authors of OnePlus one-click root and HyperBreak research: references for flow comparison, KernelSU initialization, and candidate-process approaches.
+- [chipupelasmolokom9-ops/honor-temp-root (WysseTemp)](https://github.com/chipupelasmolokom9-ops/honor-temp-root): 5.15.194 ELI CVE-2026-98260 `timer` port and SELinux stability reference.
+- [Origins-Eternity/HAN-Root](https://github.com/Origins-Eternity/HAN-Root): 5.15.194 PGS CVE-2026-143204 UAR privilege escalation and LKM loading reference.
 
 ## License
 

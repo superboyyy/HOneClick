@@ -191,7 +191,8 @@ data class UiText(val key: String, val args: List<String> = emptyList()) {
 enum class ExploitChoice(val label: String) {
     AUTO("自动"),
     CVE_99491("99491"),
-    CVE_98260("98260")
+    CVE_98260("98260"),
+    CVE_143204("143204")
 }
 
 data class SupportedKernelSpec(
@@ -230,17 +231,17 @@ object SupportedKernels {
         SupportedKernelSpec(
             index = 4,
             version = "5.15.194-android13-8-00038-g853eb7b6b965-ab15936612",
-            routes = listOf(ExploitChoice.CVE_99491),
-            preferredRoute = ExploitChoice.CVE_99491,
-            expAsset = "exp/ELI-125",
-            symsAsset = "syms/ELI-125.txt",
-            lkmAsset = "lkm/ELI-125.ko",
-            expName = "exp125",
-            symsName = "ko_syms-125.txt",
-            lkmName = "ksu-template-125.ko"
+            routes = listOf(ExploitChoice.CVE_98260),
+            preferredRoute = ExploitChoice.CVE_98260
         ),
         SupportedKernelSpec(
             index = 5,
+            version = "5.15.194-android13-8-gd1cdcc28f0f7",
+            routes = listOf(ExploitChoice.CVE_143204),
+            preferredRoute = ExploitChoice.CVE_143204
+        ),
+        SupportedKernelSpec(
+            index = 6,
             version = "6.1.157-android14-11-g0587e0ec075e",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -252,7 +253,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 6,
+            index = 7,
             version = "6.1.157-android14-11-g17aaa32c57d4",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -264,7 +265,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 7,
+            index = 8,
             version = "6.1.157-android14-11-g2089e0a5e930",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -276,7 +277,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 8,
+            index = 9,
             version = "6.1.157-android14-11-gce4c681b9fb2",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -288,7 +289,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 9,
+            index = 10,
             version = "6.1.157-android14-11-ge27fb19dd3b8",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -300,7 +301,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 10,
+            index = 11,
             version = "6.1.157-android14-11-geea2a15bc40e",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -312,7 +313,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 11,
+            index = 12,
             version = "6.1.157-android14-11-gff6ee03ef986",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -324,7 +325,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 12,
+            index = 13,
             version = "6.12.81-android16-6-g52d15df5db87-abogki576042287-4k",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -336,7 +337,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 13,
+            index = 14,
             version = "6.12.81-android16-6-g890797cbdad4-abogki586174351-4k",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -348,7 +349,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 14,
+            index = 15,
             version = "6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -360,7 +361,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 15,
+            index = 16,
             version = "6.6.118-android15-8-gc901ea41aa32-ab15981388-4k",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -372,7 +373,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 16,
+            index = 17,
             version = "6.6.139-android15-8-g160d27909d27-abogki586174352-4k",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,
@@ -384,7 +385,7 @@ object SupportedKernels {
             lkmName = "ksu-template-125.ko"
         ),
         SupportedKernelSpec(
-            index = 17,
+            index = 18,
             version = "6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k",
             routes = listOf(ExploitChoice.CVE_99491),
             preferredRoute = ExploitChoice.CVE_99491,

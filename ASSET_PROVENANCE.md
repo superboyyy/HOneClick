@@ -29,6 +29,8 @@ This file records the known origin and redistribution status of embedded binarie
 | `native/cve99491/*`, `assets/exp117`, `assets/ko_patch` | 99491 117 port and on-device LKM patcher (`native/cve99491/`); source included | `ko_patch.c` GPL-2.0-only (ported from `woshigenm`); `exp117.c` upstream research port requires review | Personal research only; rebuild with `scripts/build-cve99491.sh` |
 | `native/cve98260/*`, `assets/cve98260_*` | Port of `sganggs/CVE-2026-98260-BRM-AN00` main at `8bb92a66a3d0` | Upstream provides no explicit license | Personal research only; public redistribution blocked |
 | `assets/root_stage.sh`, `assets/ksu_grant.sh` | Project scripts | Project MIT | Include checksum |
+| `assets/98260/timer-5.15.194-ELI` | WysseTemp CVE-2026-98260 timer for ELI 5.15.194, upstream commit `82d3f8e` | MIT; see `assets/licenses/WysseTemp-*` | Personal research; upstream device-verified on Honor Pad 10 |
+| `assets/uar/pwn_stage-5.15.194-PGS`, `assets/uar/root_payload-5.15.194-PGS`, `assets/uar/ko_patch`, `assets/uar/ksu-uar-5.15.194-PGS.ko` | HAN-Root CVE-2026-143204 PGS payloads, LKM and ko_patch | HAN-Root Apache-2.0; UAR research has no explicit redistribution license; LKM GPL-2.0 | Personal research only |
 
 ## Checksums
 
