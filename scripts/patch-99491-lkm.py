@@ -7,8 +7,9 @@ root-scan hook are affected.  The stock LKMs are built against the other
 
 Two changes are applied to the LKM binary:
 
-1. task_struct offsets are shifted to match BVL/FCP/ROD2 BTF (61 immediates
-   for SukiSU, 53 for KernelSU).
+1. task_struct offsets are shifted to match BVL/FCP/ROD2 BTF (62 immediates
+   for SukiSU, 54 for KernelSU), including the relative access through
+   &task->thread_node in ksu_mark_running_process_locked (0x140 -> 0x148).
 2. ksu_syscall_table_hook() is redirected to a tiny helper in the unused
    ksu_syscall_table_unhook() body.  Instead of writing the .rodata syscall
    table slot (which does not take effect on this kernel), the helper patches
@@ -164,7 +165,29 @@ def patch(raw: bytes) -> tuple[bytes, int, int]:
         if new_insn is not None:
             struct.pack_into("<I", text, off, new_insn)
             patched += 1
-    expected = 61 if STOCK_TEXT_SHA256[digest] == "sukisu" else 53
+    # The compiler also reads task->real_cred through &task->thread_node:
+    # x28 = task+0x6f0 (thread_node offset is identical in both layouts), then
+    # ldr x8, [x28, #0x140] reads task+0x830 (real_cred in the stock CGA
+    # layout).  BVL/FCP/ROD2 place real_cred at 0x838, so the relative
+    # immediate must be 0x148.
+    mark_fn = syms.get("ksu_mark_running_process_locked")
+    if mark_fn is None:
+        raise PatchError("missing symbol ksu_mark_running_process_locked")
+    relative = []
+    for off in range(mark_fn, min(text_size, mark_fn + 0x400), 4):
+        insn = struct.unpack_from("<I", text, off)[0]
+        if (insn & 0xFFC00000) != 0xF9400000:  # LDR Xt, [Xn, #imm]
+            continue
+        imm = ((insn >> 10) & 0xFFF) * 8
+        if imm == 0x140:
+            new_insn = (insn & ~(0xFFF << 10)) | ((0x148 // 8) << 10)
+            struct.pack_into("<I", text, off, new_insn)
+            relative.append(off)
+    if len(relative) != 1:
+        raise PatchError(f"expected one thread_node-relative 0x140 access, got {relative}")
+    patched += len(relative)
+
+    expected = 62 if STOCK_TEXT_SHA256[digest] == "sukisu" else 54
     if patched != expected:
         raise PatchError(f"expected {expected} task offset immediates, patched {patched}")
 
