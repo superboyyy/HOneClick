@@ -65,3 +65,14 @@ Embedded binary: assets/98260/timer-5.15.194-ELI (upstream backup/hey3-w09-ab159
 Licensed under the MIT License; see assets/licenses/WysseTemp-MIT.txt and
 assets/licenses/WysseTemp-THIRD_PARTY_NOTICES.md.
 The binary is built for 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612.
+
+HAN-Root CVE-2026-143204 (UAR) PGS 5.15.194 payloads
+https://github.com/Origins-Eternity/HAN-Root
+Embedded binaries: assets/uar/pwn_stage-5.15.194-PGS, assets/uar/root_payload-5.15.194-PGS,
+assets/uar/ko_patch, assets/uar/ksu-uar-5.15.194-PGS.ko
+HAN-Root is Apache-2.0 (see assets/licenses/HAN-Root-Apache-2.0.txt).
+The pwn_stage/root_payload binaries derive from the CVE-2026-143204 (Use-After-Rebirth)
+research by Hyunwoo Kim (@v4bel); the upstream code has no explicit redistribution license,
+so these binaries remain for personal research use only.
+The bundled KernelSU-family LKM is GPL-2.0 (see assets/licenses/GPL-2.0.txt).
+Built for 5.15.194-android13-8-gd1cdcc28f0f7.

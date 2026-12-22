@@ -23,19 +23,19 @@ HOneClick is an experimental temporary-root and security-research tool for Honor
 >
 > | # | Kernel | Route |
 > | --- | --- | --- |
-> | 1 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99235 |
-> | 2 | `5.15.194-android13-8-gd1cdcc28f0f7` | 99235 |
+> | 1 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 98260 |
+> | 2 | `5.15.194-android13-8-gd1cdcc28f0f7` | 143204 |
 >
-> Both 99235 routes first use the matching 99491 exp `--stage slide` leak to obtain the KASLR slide, then run the 99235 credential chain.
+> ELI uses the WysseTemp CVE-2026-98260 `timer` credential chain and loads the module through the installed manager's `libksud.so late-load`; PGS/PGT/PGT20 uses HAN-Root's CVE-2026-143204 (UAR race) + `ko_patch`/`insmod` route. The old 99235 route has been removed from this branch's supported list.
 
-The table below is the 17-entry main-branch list; this branch enables ELI and PGS, both through 99235:
+The table below keeps the 17 main-branch entries for reference; this branch enables only the ELI and PGS entries above:
 
 | # | Kernel | Route |
 | --- | --- | --- |
 | 1 | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | 99491 / 98260 |
 | 2 | `6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` | 98260 |
 | 3 | `6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` | 98260 |
-| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99235 |
+| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 98260 |
 | 5 | `6.1.157-android14-11-g0587e0ec075e` | 99491 |
 | 6 | `6.1.157-android14-11-g17aaa32c57d4` | 99491 |
 | 7 | `6.1.157-android14-11-g2089e0a5e930` | 99491 |
@@ -124,7 +124,9 @@ Shizuku, SukiSU, KernelSU, and FinaSU managers bundled in the APK are separate a
 ## Known Limitations
 
 - Root is valid only for the current kernel boot; a full reboot requires a new root run.
-- After a `98260` reclaim failure, do not retry immediately; reboot the device first.
+- The ELI `98260 timer` gets one attempt per boot; after `parking without reap`, reboot. It requires the selected manager to be installed (`timer` calls its `libksud.so late-load`).
+- The PGS/PGT/PGT20 `143204` route is a probabilistic race; after a miss or `QUARANTINE`, reboot instead of retrying in the same boot.
+- The two new routes were device-verified upstream by HAN-Root and WysseTemp on the corresponding kernels; the HOneClick integration still needs real-device validation.
 - Different system versions, kernel configurations, or partition layouts may break the flow.
 - There is no bootloader unlock, partition flashing, or permanent root.
 

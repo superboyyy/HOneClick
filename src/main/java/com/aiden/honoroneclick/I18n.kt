@@ -92,6 +92,7 @@ object I18n {
         "已就绪 · 点此刷新" to "Ready · Tap to refresh",
         "已手动指定 98260 利用链。" to "Manually selected 98260 exploit chain.",
         "已手动指定 99491 利用链。" to "Manually selected 99491 exploit chain.",
+        "已手动指定 143204 利用链。" to "Manually selected 143204 exploit chain.",
         "已打开 Shizuku。请先在 Shizuku 中启动服务，然后回来授权本应用。" to "Opened Shizuku. Please start the service inside Shizuku, then return to authorize this app.",
         "已打开系统安装页，请确认安装官方 " to "System installer opened, please confirm installing official ",
         "已授权" to "Authorized",

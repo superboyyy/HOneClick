@@ -23,19 +23,19 @@ HOneClick 是一个面向荣耀设备的实验性临时 root 与安全研究工�
 >
 > | # | 内核 | 路由 |
 > | --- | --- | --- |
-> | 1 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99235 |
-> | 2 | `5.15.194-android13-8-gd1cdcc28f0f7` | 99235 |
+> | 1 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 98260 |
+> | 2 | `5.15.194-android13-8-gd1cdcc28f0f7` | 143204 |
 >
-> 两条 99235 入口都会先用对应 99491 exp 的 `--stage slide` 泄漏 KASLR slide，再跑 99235 凭证链。
+> ELI 使用 WysseTemp 的 CVE-2026-98260 `timer` 凭证链，并通过已安装管理器的 `libksud.so late-load` 加载模块；PGS/PGT/PGT20 使用 HAN-Root 的 CVE-2026-143204（UAR 竞态）+ `ko_patch`/`insmod` 路线。原有 99235 入口已从本分支支持列表移除。
 
-下表是主分支的 17 条内置记录；本分支启用 ELI 和 PGS 两条，均走 99235：
+下表保留主分支的 17 条内置记录作参考；本分支实际只启用上面的 ELI 与 PGS 两条：
 
 | # | 内核版本 | 路由 |
 | --- | --- | --- |
 | 1 | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | 99491 / 98260 |
 | 2 | `6.18.21-android17-5-ge186062ea75f-abogki564062290-4k` | 98260 |
 | 3 | `6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k` | 98260 |
-| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 99235 |
+| 4 | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | 98260 |
 | 5 | `6.1.157-android14-11-g0587e0ec075e` | 99491 |
 | 6 | `6.1.157-android14-11-g17aaa32c57d4` | 99491 |
 | 7 | `6.1.157-android14-11-g2089e0a5e930` | 99491 |
@@ -124,7 +124,9 @@ python3 scripts/generate-kernel-profile.py kernel.bin \
 ## 已知限制
 
 - root 只在本次内核启动周期内有效，完整重启后需要重新提权。
-- `98260` 回收失败后不能立即重试，必须重启设备。
+- ELI 的 `98260 timer` 每次开机只有一次机会；出现 `parking without reap` 后必须完整重启。它需要先安装并授权所选管理器（`timer` 会调用管理器 APK 里的 `libksud.so late-load`）。
+- PGS/PGT/PGT20 的 `143204` 是概率型竞态，未命中或 `QUARANTINE` 后不要在同一次开机反复重试，需完整重启。
+- 两条新路线分别由 HAN-Root、WysseTemp 在对应内核上真机验证；HOneClick 内的集成仍需要真机复测。
 - 不同系统版本、内核配置或分区布局可能使流程失效。
 - 不包含 bootloader 解锁、分区刷写或永久 root。
 
@@ -144,6 +146,8 @@ python3 scripts/generate-kernel-profile.py kernel.bin \
 
 - [woshigenm/CVE-2026-99491](https://github.com/woshigenm/CVE-2026-99491)：99491 原始利用链，本项目 117 移植与 `selinux_state-7`/AVC 路线的基础。
 - [sganggs/CVE-2026-98260-BRM-AN00](https://github.com/sganggs/CVE-2026-98260-BRM-AN00)：98260 触发、timer slab 回收和临时 root 研究实现。
+- [chipupelasmolokom9-ops/honor-temp-root (WysseTemp)](https://github.com/chipupelasmolokom9-ops/honor-temp-root)：5.15.194 ELI 的 `timer` 适配与 SELinux 稳定修复参考。
+- [Origins-Eternity/HAN-Root](https://github.com/Origins-Eternity/HAN-Root)：5.15.194 PGS 的 CVE-2026-143204 UAR 提权与 LKM 加载参考。
 - [KernelSU](https://github.com/tiann/KernelSU)（weishu 及贡献者）：KernelSU 内核模块、`ksud` 与用户态管理能力。
 - [Shizuku](https://github.com/RikkaApps/Shizuku)（Rikka 及贡献者）：无需重复启动应用进程的特权 shell 通道。
 - [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)（Kyant0 及贡献者）：液态玻璃视觉组件。
