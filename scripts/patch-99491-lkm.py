@@ -7,9 +7,12 @@ root-scan hook are affected.  The stock LKMs are built against the other
 
 Two changes are applied to the LKM binary:
 
-1. task_struct offsets are shifted to match BVL/FCP/ROD2 BTF (62 immediates
-   for SukiSU, 54 for KernelSU), including the relative access through
-   &task->thread_node in ksu_mark_running_process_locked (0x140 -> 0x148).
+1. task_struct offsets are shifted to match BVL/FCP/ROD2 BTF (71 immediates
+   for SukiSU, 63 for KernelSU), including embedded seccomp fields, the
+   relative access through &task->thread_node in
+   ksu_mark_running_process_locked (0x140 -> 0x148), and the
+   signal->pids accesses in do_set_init_pgrp (plus its init_task+0x890
+   relocation).
 2. ksu_syscall_table_hook() is redirected to a tiny helper in the unused
    ksu_syscall_table_unhook() body.  Instead of writing the .rodata syscall
    table slot (which does not take effect on this kernel), the helper patches
@@ -44,7 +47,12 @@ TASK_OFFSET_MAP = {
     0x890: 0x898,
     0x898: 0x8a0,
     0x8f0: 0x8f8,
+    # task->seccomp is embedded at 0x900 in the stock layout.  Its subfields
+    # move with it: mode 0x900 -> 0x908, filter_count 0x904 -> 0x90c,
+    # filter pointer 0x908 -> 0x910.
     0x900: 0x908,
+    0x904: 0x90C,
+    0x908: 0x910,
 }
 
 # helper at ksu_syscall_table_unhook:
@@ -187,7 +195,28 @@ def patch(raw: bytes) -> tuple[bytes, int, int]:
         raise PatchError(f"expected one thread_node-relative 0x140 access, got {relative}")
     patched += len(relative)
 
-    expected = 62 if STOCK_TEXT_SHA256[digest] == "sukisu" else 54
+    # do_set_init_pgrp reads signal->pids[PIDTYPE_PGID/SID].  signal_struct is
+    # 16 bytes larger before pids in the BVL/FCP/ROD2 layout (pids 0x170 ->
+    # 0x180 in stock -> BVL), so the pids element offsets move +0x10 too.
+    pgrp_fn = syms.get("do_set_init_pgrp")
+    if pgrp_fn is None:
+        raise PatchError("missing symbol do_set_init_pgrp")
+    pgrp_end = min(text_size, pgrp_fn + 0x200)
+    pgrp_hits = []
+    for off in range(pgrp_fn, pgrp_end, 4):
+        insn = struct.unpack_from("<I", text, off)[0]
+        if (insn & 0xFFC00000) != 0xF9400000:  # LDR Xt, [Xn, #imm]
+            continue
+        imm = ((insn >> 10) & 0xFFF) * 8
+        if imm in (0x180, 0x188):
+            new_insn = (insn & ~(0xFFF << 10)) | (((imm + 0x10) // 8) << 10)
+            struct.pack_into("<I", text, off, new_insn)
+            pgrp_hits.append((off, imm))
+    if len(pgrp_hits) != 4:
+        raise PatchError(f"expected four signal->pids offsets, got {pgrp_hits}")
+    patched += len(pgrp_hits)
+
+    expected = 71 if STOCK_TEXT_SHA256[digest] == "sukisu" else 63
     if patched != expected:
         raise PatchError(f"expected {expected} task offset immediates, patched {patched}")
 
@@ -220,18 +249,30 @@ def patch(raw: bytes) -> tuple[bytes, int, int]:
 
     data[text_off:text_off + text_size] = text
 
-    # Drop relocations that would overwrite the redirected call or helper body.
+    # Patch relocations: do_set_init_pgrp addresses init_task+0x890
+    # (task->signal) via ADRP/LDR relocations; BVL moves signal to 0x898.
+    # Also drop relocations that would overwrite the redirected call or helper.
     rela_idx, rela_off, rela_size = sections[".rela.text"]
     entries = []
     removed = 0
+    signal_relocs = 0
     for pos in range(rela_off, rela_off + rela_size, 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, pos)
+        sym_idx = r_info >> 32
+        if (pgrp_fn <= r_offset < pgrp_end
+                and sym_idx < len(sym_names)
+                and sym_names[sym_idx] == "init_task"
+                and r_addend == 0x890):
+            r_addend = 0x898
+            signal_relocs += 1
         if r_offset == call_site or helper <= r_offset < helper + HELPER_SIZE:
             removed += 1
             continue
         entries.append(struct.pack("<QQq", r_offset, r_info, r_addend))
     if removed == 0:
         raise PatchError("no relocations removed (unexpected template?)")
+    if signal_relocs != 2:
+        raise PatchError(f"expected two init_task+0x890 relocations, got {signal_relocs}")
     compact = b"".join(entries)
     data[rela_off:rela_off + len(compact)] = compact
     shoff = struct.unpack_from("<Q", data, 0x28)[0]
