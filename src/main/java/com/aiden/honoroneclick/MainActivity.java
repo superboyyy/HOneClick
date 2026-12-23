@@ -1277,20 +1277,36 @@ public final class MainActivity extends ComponentActivity implements UiActions {
     }
 
     private String execRootSocket(String cmd, int timeoutMs) {
-        try (java.net.Socket socket = new java.net.Socket()) {
-            socket.connect(new java.net.InetSocketAddress("127.0.0.1", 14444), 3000);
-            socket.setSoTimeout(timeoutMs);
-            java.io.OutputStream out = socket.getOutputStream();
-            out.write((cmd + "\n").getBytes(StandardCharsets.UTF_8));
-            out.flush();
-            socket.shutdownOutput();
-            java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
-            byte[] chunk = new byte[4096];
-            int n;
-            while ((n = socket.getInputStream().read(chunk)) > 0) {
-                buf.write(chunk, 0, n);
+        String helper = WORK + "/root_socket_client";
+        try {
+            Process p = shellProcess("'" + helper + "'");
+            try (OutputStream out = p.getOutputStream()) {
+                out.write((cmd + "\n").getBytes(StandardCharsets.UTF_8));
+                out.flush();
             }
-            return buf.toString(StandardCharsets.UTF_8.name());
+            ByteArrayOutputStream stdout = new ByteArrayOutputStream();
+            ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+            Thread outReader = new Thread(
+                    () -> drainProcessStream(p, false, stdout), "honor-root-out");
+            Thread errReader = new Thread(
+                    () -> drainProcessStream(p, true, stderr), "honor-root-err");
+            outReader.start();
+            errReader.start();
+            boolean exited = p.waitFor(timeoutMs, TimeUnit.MILLISECONDS);
+            if (!exited) {
+                p.destroy();
+                throw new IllegalStateException("超时");
+            }
+            int code = p.exitValue();
+            outReader.join(10000);
+            errReader.join(10000);
+            String out = new String(stdout.toByteArray(), StandardCharsets.UTF_8);
+            String err = new String(stderr.toByteArray(), StandardCharsets.UTF_8);
+            if (code != 0) {
+                throw new IllegalStateException("helper exit=" + code
+                        + (err.isBlank() ? "" : "：" + err.trim()));
+            }
+            return out + (err.isBlank() ? "" : "\n" + err);
         } catch (Throwable t) {
             throw new IllegalStateException("root socket 14444 失败：" + t.getMessage());
         }
@@ -1397,6 +1413,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
         shell("mkdir -p " + uarDir + " && chmod 755 " + uarDir);
         stageAsset("uar/pwn_stage-5.15.194-PGS", base + "/pwn_stage", "755");
         stageAsset("uar/root_payload-5.15.194-PGS", base + "/root_payload", "755");
+        stageAsset("uar/root_socket_client", WORK + "/root_socket_client", "755");
         stageAsset("uar/ko_patch", WORK + "/ko_patch_uar", "755");
         stageAsset("uar/ksu-uar-5.15.194-PGS.ko", WORK + "/ksu-uar.ko", "644");
         shell("rm -f /data/local/tmp/pwn_auto.log /data/local/tmp/SLIDE_FLAG /data/local/tmp/ROOTED_FLAG");

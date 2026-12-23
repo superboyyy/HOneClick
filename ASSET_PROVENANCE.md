@@ -27,6 +27,7 @@ This file records the known origin and redistribution status of embedded binarie
 | `src/multi/assets/managers/finasu/lkm/*`, `syms/*` | KernelSU-compatible per-KMI assets used for FinaSU non-6.18 coverage | Same as KernelSU rows | Experimental only |
 | `src/sukisu/assets/ko_syms-sukisu117.txt` | Filtered 117 kernel symbol subset for `ko_patch` + SukiSU LKM | Derived from 117 Honor firmware kernel symbol data | SukiSU flavor only; release blocker |
 | `native/ksu_grant.c`, `assets/ksu_grant` | Project implementation of the KernelSU root-fd bootstrap | Project MIT | Rebuild with `scripts/build-ksu-grant.sh`; output hash verified |
+| `native/root_socket_client.c`, `assets/uar/root_socket_client` | Project TCP client used via Shizuku shell to proxy the local 127.0.0.1:14444 root payload without requesting the app `INTERNET` permission | Project MIT | Rebuild with `scripts/build-root-socket-client.sh`; output hash verified |
 | `native/cve99491/*`, `assets/exp117`, `assets/ko_patch` | 99491 117 port and on-device LKM patcher (`native/cve99491/`); source included | `ko_patch.c` GPL-2.0-only (ported from `woshigenm`); `exp117.c` upstream research port requires review | Personal research only; rebuild with `scripts/build-cve99491.sh` |
 | `native/cve98260/*`, `assets/cve98260_*` | Port of `sganggs/CVE-2026-98260-BRM-AN00` main at `8bb92a66a3d0` | Upstream provides no explicit license | Personal research only; public redistribution blocked |
 | `assets/root_stage.sh`, `assets/ksu_grant.sh` | Project scripts | Project MIT | Include checksum |
