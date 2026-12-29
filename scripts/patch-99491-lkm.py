@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Patch the android14-6.1 KernelSU/SukiSU LKM for the BVL/FCP/ROD2 6.1.157 layout.
+"""Patch the android14-6.1 KernelSU/SukiSU LKM for 6.1.157 Honor kernels.
 
-Only the three 6.1.157 builds with the larger task_struct layout and the Honor
-root-scan hook are affected.  The stock LKMs are built against the other
-6.1.157 layout; a 6.1.166-derived KMI is not assumed.
-
-Two changes are applied to the LKM binary:
+Two independent changes are applied to the LKM binary:
 
 1. task_struct offsets are shifted to match BVL/FCP/ROD2 BTF (71 immediates
    for SukiSU, 63 for KernelSU), including embedded seccomp fields, the
    relative access through &task->thread_node in
    ksu_mark_running_process_locked (0x140 -> 0x148), and the
    signal->pids accesses in do_set_init_pgrp (plus its init_task+0x890
-   relocation).
+   relocation).  This is only for the larger BVL/FCP/ROD2 layout.
 2. ksu_syscall_table_hook() is redirected to a tiny helper in the unused
    ksu_syscall_table_unhook() body.  Instead of writing the .rodata syscall
-   table slot (which does not take effect on this kernel), the helper patches
-   the first instruction of __arm64_sys_ni_syscall to branch to
-   ksu_syscall_dispatcher.  The module is never unloaded, so losing unhook is
-   acceptable here.
+   table slot (which does not take effect on 6.1.157 Honor kernels), the
+   helper patches the first instruction of __arm64_sys_ni_syscall to branch
+   to ksu_syscall_dispatcher.  The module is never unloaded, so losing unhook
+   is acceptable here.
+
+The stock android14-6.1 LKM also needs change 2 on the standard 6.1.157
+layout (CGA/CGL/DNP/ROL/C7D-136); pass --syscall-hook-only to skip change 1
+and all task_struct/signal relocations.
 
 The script rejects any LKM whose .text does not match one of the two known
 stock templates, so it cannot accidentally patch a different KMI.
@@ -136,7 +136,7 @@ def symbols(raw: bytes, sections: dict[str, tuple[int, int, int]]) -> tuple[dict
     return out, ordered
 
 
-def patch(raw: bytes) -> tuple[bytes, int, int]:
+def patch(raw: bytes, syscall_hook_only: bool = False) -> tuple[bytes, int, int]:
     sections, headers = load_sections(raw)
     text_idx, text_off, text_size = sections[".text"]
     text = raw[text_off:text_off + text_size]
@@ -151,74 +151,76 @@ def patch(raw: bytes) -> tuple[bytes, int, int]:
     data = bytearray(raw)
     text = bytearray(text)
 
-    # 1. Shift task_struct field immediates.
     patched = 0
-    for off in range(0, text_size, 4):
-        insn = struct.unpack_from("<I", text, off)[0]
-        new_insn = None
-        if (insn & 0x3B000000) == 0x39000000:
-            size = (insn >> 30) & 3
-            scale = 1 << size
-            imm = ((insn >> 10) & 0xFFF) * scale
-            rn = (insn >> 5) & 0x1F
-            if imm in TASK_OFFSET_MAP and rn not in (29, 30, 31):
-                new_imm = TASK_OFFSET_MAP[imm]
-                if new_imm % scale:
-                    raise PatchError("unaligned replacement offset")
-                new_insn = (insn & ~(0xFFF << 10)) | ((new_imm // scale) << 10)
-        elif (insn & 0xFF800000) == 0x91000000:
-            imm = (insn >> 10) & 0xFFF
-            if imm in TASK_OFFSET_MAP:
-                new_insn = (insn & ~(0xFFF << 10)) | (TASK_OFFSET_MAP[imm] << 10)
-        if new_insn is not None:
-            struct.pack_into("<I", text, off, new_insn)
-            patched += 1
-    # The compiler also reads task->real_cred through &task->thread_node:
-    # x28 = task+0x6f0 (thread_node offset is identical in both layouts), then
-    # ldr x8, [x28, #0x140] reads task+0x830 (real_cred in the stock CGA
-    # layout).  BVL/FCP/ROD2 place real_cred at 0x838, so the relative
-    # immediate must be 0x148.
-    mark_fn = syms.get("ksu_mark_running_process_locked")
-    if mark_fn is None:
-        raise PatchError("missing symbol ksu_mark_running_process_locked")
-    relative = []
-    for off in range(mark_fn, min(text_size, mark_fn + 0x400), 4):
-        insn = struct.unpack_from("<I", text, off)[0]
-        if (insn & 0xFFC00000) != 0xF9400000:  # LDR Xt, [Xn, #imm]
-            continue
-        imm = ((insn >> 10) & 0xFFF) * 8
-        if imm == 0x140:
-            new_insn = (insn & ~(0xFFF << 10)) | ((0x148 // 8) << 10)
-            struct.pack_into("<I", text, off, new_insn)
-            relative.append(off)
-    if len(relative) != 1:
-        raise PatchError(f"expected one thread_node-relative 0x140 access, got {relative}")
-    patched += len(relative)
+    pgrp_fn = pgrp_end = None
+    if not syscall_hook_only:
+        # 1. Shift task_struct field immediates.
+        for off in range(0, text_size, 4):
+            insn = struct.unpack_from("<I", text, off)[0]
+            new_insn = None
+            if (insn & 0x3B000000) == 0x39000000:
+                size = (insn >> 30) & 3
+                scale = 1 << size
+                imm = ((insn >> 10) & 0xFFF) * scale
+                rn = (insn >> 5) & 0x1F
+                if imm in TASK_OFFSET_MAP and rn not in (29, 30, 31):
+                    new_imm = TASK_OFFSET_MAP[imm]
+                    if new_imm % scale:
+                        raise PatchError("unaligned replacement offset")
+                    new_insn = (insn & ~(0xFFF << 10)) | ((new_imm // scale) << 10)
+            elif (insn & 0xFF800000) == 0x91000000:
+                imm = (insn >> 10) & 0xFFF
+                if imm in TASK_OFFSET_MAP:
+                    new_insn = (insn & ~(0xFFF << 10)) | (TASK_OFFSET_MAP[imm] << 10)
+            if new_insn is not None:
+                struct.pack_into("<I", text, off, new_insn)
+                patched += 1
+        # The compiler also reads task->real_cred through &task->thread_node:
+        # x28 = task+0x6f0 (thread_node offset is identical in both layouts), then
+        # ldr x8, [x28, #0x140] reads task+0x830 (real_cred in the stock CGA
+        # layout).  BVL/FCP/ROD2 place real_cred at 0x838, so the relative
+        # immediate must be 0x148.
+        mark_fn = syms.get("ksu_mark_running_process_locked")
+        if mark_fn is None:
+            raise PatchError("missing symbol ksu_mark_running_process_locked")
+        relative = []
+        for off in range(mark_fn, min(text_size, mark_fn + 0x400), 4):
+            insn = struct.unpack_from("<I", text, off)[0]
+            if (insn & 0xFFC00000) != 0xF9400000:  # LDR Xt, [Xn, #imm]
+                continue
+            imm = ((insn >> 10) & 0xFFF) * 8
+            if imm == 0x140:
+                new_insn = (insn & ~(0xFFF << 10)) | ((0x148 // 8) << 10)
+                struct.pack_into("<I", text, off, new_insn)
+                relative.append(off)
+        if len(relative) != 1:
+            raise PatchError(f"expected one thread_node-relative 0x140 access, got {relative}")
+        patched += len(relative)
 
-    # do_set_init_pgrp reads signal->pids[PIDTYPE_PGID/SID].  signal_struct is
-    # 16 bytes larger before pids in the BVL/FCP/ROD2 layout (pids 0x170 ->
-    # 0x180 in stock -> BVL), so the pids element offsets move +0x10 too.
-    pgrp_fn = syms.get("do_set_init_pgrp")
-    if pgrp_fn is None:
-        raise PatchError("missing symbol do_set_init_pgrp")
-    pgrp_end = min(text_size, pgrp_fn + 0x200)
-    pgrp_hits = []
-    for off in range(pgrp_fn, pgrp_end, 4):
-        insn = struct.unpack_from("<I", text, off)[0]
-        if (insn & 0xFFC00000) != 0xF9400000:  # LDR Xt, [Xn, #imm]
-            continue
-        imm = ((insn >> 10) & 0xFFF) * 8
-        if imm in (0x180, 0x188):
-            new_insn = (insn & ~(0xFFF << 10)) | (((imm + 0x10) // 8) << 10)
-            struct.pack_into("<I", text, off, new_insn)
-            pgrp_hits.append((off, imm))
-    if len(pgrp_hits) != 4:
-        raise PatchError(f"expected four signal->pids offsets, got {pgrp_hits}")
-    patched += len(pgrp_hits)
+        # do_set_init_pgrp reads signal->pids[PIDTYPE_PGID/SID].  signal_struct is
+        # 16 bytes larger before pids in the BVL/FCP/ROD2 layout (pids 0x170 ->
+        # 0x180 in stock -> BVL), so the pids element offsets move +0x10 too.
+        pgrp_fn = syms.get("do_set_init_pgrp")
+        if pgrp_fn is None:
+            raise PatchError("missing symbol do_set_init_pgrp")
+        pgrp_end = min(text_size, pgrp_fn + 0x200)
+        pgrp_hits = []
+        for off in range(pgrp_fn, pgrp_end, 4):
+            insn = struct.unpack_from("<I", text, off)[0]
+            if (insn & 0xFFC00000) != 0xF9400000:  # LDR Xt, [Xn, #imm]
+                continue
+            imm = ((insn >> 10) & 0xFFF) * 8
+            if imm in (0x180, 0x188):
+                new_insn = (insn & ~(0xFFF << 10)) | (((imm + 0x10) // 8) << 10)
+                struct.pack_into("<I", text, off, new_insn)
+                pgrp_hits.append((off, imm))
+        if len(pgrp_hits) != 4:
+            raise PatchError(f"expected four signal->pids offsets, got {pgrp_hits}")
+        patched += len(pgrp_hits)
 
-    expected = 71 if STOCK_TEXT_SHA256[digest] == "sukisu" else 63
-    if patched != expected:
-        raise PatchError(f"expected {expected} task offset immediates, patched {patched}")
+        expected = 71 if STOCK_TEXT_SHA256[digest] == "sukisu" else 63
+        if patched != expected:
+            raise PatchError(f"expected {expected} task offset immediates, patched {patched}")
 
     # 2. Find the syscall-table patch call and redirect to the stub helper.
     patch_text = syms["ksu_patch_text"]
@@ -259,7 +261,8 @@ def patch(raw: bytes) -> tuple[bytes, int, int]:
     for pos in range(rela_off, rela_off + rela_size, 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, pos)
         sym_idx = r_info >> 32
-        if (pgrp_fn <= r_offset < pgrp_end
+        if (not syscall_hook_only
+                and pgrp_fn <= r_offset < pgrp_end
                 and sym_idx < len(sym_names)
                 and sym_names[sym_idx] == "init_task"
                 and r_addend == 0x890):
@@ -271,7 +274,7 @@ def patch(raw: bytes) -> tuple[bytes, int, int]:
         entries.append(struct.pack("<QQq", r_offset, r_info, r_addend))
     if removed == 0:
         raise PatchError("no relocations removed (unexpected template?)")
-    if signal_relocs != 2:
+    if not syscall_hook_only and signal_relocs != 2:
         raise PatchError(f"expected two init_task+0x890 relocations, got {signal_relocs}")
     compact = b"".join(entries)
     data[rela_off:rela_off + len(compact)] = compact
@@ -285,15 +288,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("input", type=Path)
     ap.add_argument("output", type=Path)
+    ap.add_argument("--syscall-hook-only", action="store_true",
+                    help="only apply the syscall-hook redirect, skipping "
+                         "BVL/FCP/ROD2 task_struct/signal offset changes")
     args = ap.parse_args()
     raw = args.input.read_bytes()
     try:
-        output, patched, removed = patch(raw)
+        output, patched, removed = patch(raw, syscall_hook_only=args.syscall_hook_only)
     except PatchError as exc:
         print(f"error: {exc}")
         return 1
     args.output.write_bytes(output)
-    print(f"patched={patched} relocations_removed={removed} "
+    print(f"mode={'syscall-hook-only' if args.syscall_hook_only else 'full'} "
+          f"patched={patched} relocations_removed={removed} "
           f"sha256={hashlib.sha256(output).hexdigest()}")
     return 0
 

@@ -83,12 +83,12 @@ struct cred size 176 (0xb0)
 | 文件 | SHA256 |
 |---|---|
 | `assets/exp/C7D-136` | `d7017af2172f79ca26ec33c0b202a13d9c9a03e76a1c1ebe9d0328cfb51e5e43` |
-| `src/kernelsu/assets/lkm/C7D-136.ko` | `894b19264462a10b6febb5997d52f082ed438bb8db1eb0d7dd8c7e458e2e2a62` |
+| `src/kernelsu/assets/lkm/C7D-136.ko` | `afedc2b333b707b1f5efd2a396a2673ed1ec10237be8e5eebb3843d8c982d4c1` |
 | `src/kernelsu/assets/syms/C7D-136.txt` | `873bdad69663510768e349a96ab72fc2696a69099595435c96b9c5d4e6892a91` |
-| `src/sukisu/assets/lkm/C7D-136.ko` | `939ea5e13eded2899485727eafc75473e0c5490c44798bdabbb83a7592721bb7` |
+| `src/sukisu/assets/lkm/C7D-136.ko` | `80f06a75b7df4f2758a6df098c5f0839b3f5026d10fc63510589f46af629133c` |
 | `src/sukisu/assets/syms/C7D-136.txt` | `19b00805bef006431bc552ae29927463782695bac405564b3f96a80288de2394` |
 
-LKM 使用 stock `android14-6.1` KernelSU / SukiSU 模板，仅修改 vermagic，不需要 `patch-99491-lkm.py`。KernelSU 226/226、SukiSU 261/261 个 undefined 符号全部解析，无缺失。FinaSU 复用 KernelSU 兼容 LKM 和符号表。
+LKM 使用 stock `android14-6.1` KernelSU / SukiSU 模板修改 vermagic，并用 `scripts/patch-99491-lkm.py --syscall-hook-only` 修复 syscall-hook：这些 6.1.157 内核上写入 `.rodata` `sys_call_table` 槽不生效，必须把 `__arm64_sys_ni_syscall` 的 `.text` 入口改成跳到 `ksu_syscall_dispatcher`，否则模块加载后 `execve` 会返回 `ENOSYS`。标准布局不需要 `task_struct` 偏移调整。KernelSU 226/226、SukiSU 261/261 个 undefined 符号全部解析，无缺失。FinaSU 复用 KernelSU 兼容 LKM 和符号表。
 
 ## 5. 真机验证
 
