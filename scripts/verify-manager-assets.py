@@ -37,7 +37,7 @@ EXPECTED = {
 LABELS = [
     "ELI-125", "PGS-125", "FCP-125", "CGL-125", "CGA-125", "ROD2-125",
     "DNP-125", "BVL-125", "ROL-125", "MLM-125", "AAP-125", "BRM-125",
-    "VKJ-125", "AAK-125", "BRS-125",
+    "VKJ-125", "AAK-125", "BRS-125", "C7D-136",
 ]
 
 

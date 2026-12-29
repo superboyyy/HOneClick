@@ -19,7 +19,7 @@ HOneClick is an experimental temporary-root and security-research tool for Honor
 
 ## Supported Kernels
 
-The app ships the following 18 supported kernel entries. The full version must match `uname -r` exactly:
+The app ships the following 19 supported kernel entries. The full version must match `uname -r` exactly:
 
 | # | Kernel | Route |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ The app ships the following 18 supported kernel entries. The full version must m
 | 16 | `6.6.118-android15-8-gc901ea41aa32-ab15981388-4k` | 99491 |
 | 17 | `6.6.139-android15-8-g160d27909d27-abogki586174352-4k` | 99491 |
 | 18 | `6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k` | 99491 |
+| 19 | `6.1.157-android14-11-gc7dd3fa941b3-ab15371444` | 99491 |
 
 ## Usage
 

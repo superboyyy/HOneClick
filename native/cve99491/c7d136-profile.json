@@ -1,0 +1,43 @@
+{
+  "id": "honor-6.1.157-c7d136",
+  "label": "C7D-136",
+  "vid": 981155,
+  "ver": "C901E3 11.0.0.136",
+  "kernel_release": "6.1.157-android14-11-gc7dd3fa941b3-ab15371444",
+  "kernel_sha256": "e0e97fd27283db64b57feda9c1ccfa6d42364eb8dff70522471a8097000bb637",
+  "timer_link": "0xffffffc008193270",
+  "timer_site_low": "0x193270",
+  "timer_req": 264,
+  "cred_link": "0xffffffc0080e5044",
+  "cred_req": 176,
+  "cred_try_last": 1,
+  "avc_link": "0xffffffc008605c7c",
+  "avc_lows": ["0x5c7c"],
+  "selinux_link": "0xffffffc00a25b820",
+  "sig_enforce_link": 0,
+  "input_dev": {
+    "size": 1608,
+    "evbit": 40,
+    "swbit": 200,
+    "sw": 464,
+    "event": 496,
+    "grab": 504,
+    "event_lock": 512,
+    "num_vals": 1520,
+    "max_vals": 1524,
+    "vals": 1528,
+    "inhibited": 1568
+  },
+  "cred": {
+    "size": 176,
+    "uid": 4,
+    "euid": 20,
+    "fsuid": 28,
+    "cap_permitted": 48,
+    "cap_effective": 56,
+    "cap_bset": 64
+  },
+  "module_asset": "lkm/C7D-136.ko",
+  "symbols_asset": "syms/C7D-136.txt",
+  "vulnerable": true
+}

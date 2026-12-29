@@ -395,6 +395,18 @@ object SupportedKernels {
             expName = "exp125",
             symsName = "ko_syms-125.txt",
             lkmName = "ksu-template-125.ko"
+        ),
+        SupportedKernelSpec(
+            index = 19,
+            version = "6.1.157-android14-11-gc7dd3fa941b3-ab15371444",
+            routes = listOf(ExploitChoice.CVE_99491),
+            preferredRoute = ExploitChoice.CVE_99491,
+            expAsset = "exp/C7D-136",
+            symsAsset = "syms/C7D-136.txt",
+            lkmAsset = "lkm/C7D-136.ko",
+            expName = "exp125",
+            symsName = "ko_syms-125.txt",
+            lkmName = "ksu-template-125.ko"
         )
     )
 
