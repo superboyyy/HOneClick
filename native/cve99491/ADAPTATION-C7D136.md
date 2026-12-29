@@ -82,7 +82,7 @@ struct cred size 176 (0xb0)
 
 | 文件 | SHA256 |
 |---|---|
-| `assets/exp/C7D-136` | `3cb42e0a63d5d5c37a3050297c59e32a30d1f029e308d3ee4f3f4174881aed5c` |
+| `assets/exp/C7D-136` | `d7017af2172f79ca26ec33c0b202a13d9c9a03e76a1c1ebe9d0328cfb51e5e43` |
 | `src/kernelsu/assets/lkm/C7D-136.ko` | `894b19264462a10b6febb5997d52f082ed438bb8db1eb0d7dd8c7e458e2e2a62` |
 | `src/kernelsu/assets/syms/C7D-136.txt` | `873bdad69663510768e349a96ab72fc2696a69099595435c96b9c5d4e6892a91` |
 | `src/sukisu/assets/lkm/C7D-136.ko` | `939ea5e13eded2899485727eafc75473e0c5490c44798bdabbb83a7592721bb7` |
@@ -92,4 +92,4 @@ LKM 使用 stock `android14-6.1` KernelSU / SukiSU 模板，仅修改 vermagic�
 
 ## 5. 真机验证
 
-尚待 FCP-N49 / BVL-N49 用户安装 2.1 Alpha 4 测试并回报完整日志。
+2.1 Alpha 4 首次反馈（BVL-N49）：KASLR slide、cred 候选、LKM 预补丁均成功（`PATCHED=261 MISSING=0`），但在 `selinux_state-7 enforce=1` 单次 UAF 写 miss 后失败。2.1 Alpha 4 r2 将 `selinux_state-7` 改为最多 4 次重试并逐次验证 `enforce=0`（与 98260 路线一致），同时重新生成 `exp117` 与全部 `exp/*` 资产。尚待 FCP-N49 / BVL-N49 用户真机复测。
