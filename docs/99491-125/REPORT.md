@@ -155,7 +155,7 @@ ROL:
 
 ## 5. 模块 / Root 的限制
 
-LKM 已按 KMI 重建（KernelSU v3.3.1 / SukiSU v3.0.0 官方 LKM）：
+LKM 已按 KMI 重建（后续管理器更新：KernelSU v3.3.2 / SukiSU Nova v3.0.0 / FinaSU v2.2.3）：
 
 | KMI | 内核族 | 构建数 | KernelSU 解析 | SukiSU 解析 | vermagic |
 |---|---|---:|---:|---:|---|

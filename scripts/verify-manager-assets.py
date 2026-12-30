@@ -16,21 +16,21 @@ ANDROID_HOME = Path(os.environ.get("ANDROID_HOME", "/Users/aiden/Library/Android
 EXPECTED = {
     "kernelsu": {
         "package": "me.weishu.kernelsu",
-        "version": 32680,
+        "version": 32767,
         "cert": "c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6",
-        "apk_sha": "b4a059ace71de2fa65cc7f12b1c58d55fc23ab25e057ee4230ce779742abe450",
+        "apk_sha": "6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790",
     },
     "sukisu": {
-        "package": "com.sukisu.ultra",
-        "version": 41150,
+        "package": "com.sukisu.nova",
+        "version": 35000,
         "cert": "947ae944f3de4ed4c21a7e4f7953ecf351bfa2b36239da37a34111ad29993eef",
-        "apk_sha": "6fe64e7bcf9fd768c58f46afea2f27ee9fb85d2783472a7e81334df21e700636",
+        "apk_sha": "1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85",
     },
     "finasu": {
         "package": "me.yuki.fina",
-        "version": 33244,
+        "version": 33475,
         "cert": "2d89b50aaf1db013c2b6738f973f48b62ea21a3a8d7216bfec3521065d448458",
-        "apk_sha": "cc3207f4f56f7e69e16a5746bf495180db9ff2864e4f298017d1bc1109437d93",
+        "apk_sha": "8bc2cf2505a3f74cc3ae2b2c13b5c24ac88ef39070858888149109c790e8741c",
     },
 }
 

@@ -4,6 +4,7 @@ __arch_copy_from_user 0xffffffc0802469c0
 __arch_copy_to_user 0xffffffc080265f80
 __arm64_sys_close 0xffffffc08021b9c8
 __arm64_sys_setns 0xffffffc0804ffe30
+__arm64_sys_unshare 0xffffffc0804dba14
 __check_object_size 0xffffffc08012ccdc
 __copy_overflow 0xffffffc080292460
 __cpu_online_mask 0xffffffc08267adf0
@@ -47,8 +48,12 @@ abort_creds 0xffffffc080315ea0
 alloc_uid 0xffffffc0804e8c94
 alt_cb_patch_nops 0xffffffc0812f3bd0
 anon_inode_create_getfile 0xffffffc080787eb4
+anon_inode_getfd 0xffffffc080391b10
 anon_inode_getfile 0xffffffc0800d9e08
 arm64_use_ng_mappings 0xffffffc08267ad8c
+audit_log_end 0xffffffc08031c3ac
+audit_log_format 0xffffffc080270314
+audit_log_start 0xffffffc08031c6a4
 avc_has_perm 0xffffffc0800de76c
 avc_ss_reset 0xffffffc0809177bc
 avtab_alloc 0xffffffc080923d34
@@ -58,10 +63,17 @@ avtab_search_node 0xffffffc0800dfb68
 avtab_search_node_next 0xffffffc0800dee6c
 bcmp 0xffffffc0800e1b54
 bin2hex 0xffffffc0809f8720
+bpf_get_btf_vmlinux 0xffffffc0806316dc
+bsearch 0xffffffc0800e9058
+btf_find_by_name_kind 0xffffffc0806720dc
+btf_name_by_offset 0xffffffc080672244
+btf_type_by_id 0xffffffc080672208
+btf_type_skip_modifiers 0xffffffc0806727d4
 caches_clean_inval_pou 0xffffffc080280cf4
 change_pid 0xffffffc0804fb35c
 commit_creds 0xffffffc0803150c4
 cond_compute_av 0xffffffc0800dfa60
+copy_from_kernel_nofault 0xffffffc0800d8684
 copy_from_user_nofault 0xffffffc0806c28d4
 copy_to_kernel_nofault 0xffffffc08039774c
 copy_to_user_nofault 0xffffffc0806c2a3c
@@ -92,9 +104,9 @@ fput 0xffffffc08013df24
 free_uid 0xffffffc0802b8218
 fsnotify_add_mark 0xffffffc080785760
 fsnotify_alloc_group 0xffffffc080784f08
+fsnotify_destroy_group 0xffffffc080784c00
 fsnotify_destroy_mark 0xffffffc0803c5c14
 fsnotify_init_mark 0xffffffc080785ba0
-fsnotify_put_group 0xffffffc080784d08
 fsnotify_put_mark 0xffffffc0803b3d40
 generic_file_llseek 0xffffffc080368a90
 get_pid_task 0xffffffc0800e1924
@@ -107,7 +119,9 @@ ihold 0xffffffc0800d9eb8
 init_mm 0xffffffc082755f80
 init_pid_ns 0xffffffc0826a3348
 init_task 0xffffffc08268d980
+init_user_ns 0xffffffc0826a2110
 init_wait_entry 0xffffffc0801317f4
+inode_owner_or_capable 0xffffffc080258c34
 iput 0xffffffc08019566c
 iterate_dir 0xffffffc08075a204
 kallsyms_lookup 0xffffffc0805a1384
@@ -129,7 +143,6 @@ krealloc_noprof 0xffffffc0800c3f2c
 kstrdup 0xffffffc08014683c
 kstrtouint 0xffffffc080322a78
 kstrtoull 0xffffffc080322c60
-ksys_unshare 0xffffffc0804db794
 ktime_get 0xffffffc0800f76ec
 kvfree 0xffffffc0800c5a80
 kvfree_call_rcu 0xffffffc08012da2c
@@ -146,6 +159,7 @@ mntns_operations 0xffffffc08138d328
 module_put 0xffffffc0800c80f0
 mutex_lock 0xffffffc0812fb9a8
 mutex_lock_interruptible 0xffffffc0812fc0fc
+mutex_trylock 0xffffffc0812fbff4
 mutex_unlock 0xffffffc0812fba94
 noop_llseek 0xffffffc080749874
 ns_get_path 0xffffffc08077801c
@@ -183,6 +197,7 @@ selnl_notify_policyload 0xffffffc080921518
 set_cred_ucounts 0xffffffc08050130c
 set_fs_pwd 0xffffffc08077650c
 set_groups 0xffffffc0805045e4
+shmem_file_setup 0xffffffc08025996c
 sidtab_context_to_sid 0xffffffc080302660
 sidtab_destroy 0xffffffc080923800
 sidtab_search_entry 0xffffffc0800ded58
@@ -190,6 +205,7 @@ sidtab_sid2str_get 0xffffffc0801b38e8
 sidtab_sid2str_put 0xffffffc0801b39e8
 sized_strscpy 0xffffffc0800e92dc
 snprintf 0xffffffc080127528
+sort 0xffffffc0800c19a4
 sprintf 0xffffffc08012635c
 sscanf 0xffffffc080322094
 static_key_count 0xffffffc0800a0ae0
@@ -203,6 +219,7 @@ strlen 0xffffffc080256560
 strncmp 0xffffffc0802563a0
 strncpy_from_user 0xffffffc08012c840
 strncpy_from_user_nofault 0xffffffc08035c8a4
+strndup_user 0xffffffc08012e8e8
 strnlen 0xffffffc080256048
 strrchr 0xffffffc0812def08
 strsep 0xffffffc0800d718c

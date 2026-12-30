@@ -6,7 +6,7 @@ usage() {
 Usage: root-98260-sukisu.sh [options]
 
 Runs the HOneClick CVE-2026-98260 chain on a fresh boot, loads the official
-SukiSU Ultra LKM, initializes SukiSU userspace, and launches its manager.
+SukiSU Nova LKM, initializes SukiSU userspace, and launches its manager.
 
 Options:
   --serial SERIAL       Target adb serial (default: ANDROID_SERIAL or the only device)
@@ -19,17 +19,17 @@ Options:
   --check               Validate target, profile, assets, and downloads only
   -h, --help            Show this help
 
-Default SukiSU assets are downloaded from the official SukiSU-Ultra/SukiSU-Ultra
-v4.3.0-r2 release and verified with fixed SHA-256 checksums.
+Default SukiSU assets are downloaded from the official SukiSU-Nova/SukiSU-Nova
+v3.0.0 release and verified with fixed SHA-256 checksums.
 USAGE
 }
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-SUKISU_TAG=v4.3.0-r2
-SUKISU_APK_SHA=6fe64e7bcf9fd768c58f46afea2f27ee9fb85d2783472a7e81334df21e700636
-SUKISU_KSUD_SHA=dec34535789f28e3ecda2788618a2e57c70f77b17b5ce129ff50026b9ba42f35
-SUKISU_LKM_SHA=6f8cc8454f6b571c3aedcf65a4c3cd410bcf9c1d36dce51d51ab70eb9b07dd80
-SUKISU_BASE=https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases/download/$SUKISU_TAG
+SUKISU_TAG=v3.0.0
+SUKISU_APK_SHA=1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85
+SUKISU_KSUD_SHA=61e81ce1d1508e2edbf9bcd2ec7bb5535bd4856f009509194f808631ae2e908f
+SUKISU_LKM_SHA=823a82a7a40c46ef3ff19fa3ec58356af794a149399cece09c93ab0ae97d48a2
+SUKISU_BASE=https://github.com/SukiSU-Nova/SukiSU-Nova/releases/download/$SUKISU_TAG
 CACHE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/honeclick/sukisu/$SUKISU_TAG
 TMP_DIR=${TMPDIR:-/tmp}
 SERIAL=${ANDROID_SERIAL:-}
@@ -113,11 +113,11 @@ BOOT_ID=$(device_shell 'cat /proc/sys/kernel/random/boot_id')
 MODULE_STATE=$(device_shell 'grep -qi kernelsu /proc/modules && echo LIVE || echo OFF')
 PLANT_PID=$(device_shell 'pidof cve98260_plant 2>/dev/null || true')
 ROOT_SOCKETS=$(device_shell "cat /proc/net/unix 2>/dev/null | grep -o '/data/local/tmp/cve98260-root[-A-Za-z0-9_.]*\.sock' | sort -u || true")
-MANAGER_VERSION=$(device_shell "dumpsys package com.sukisu.ultra 2>/dev/null | sed -n 's/.*versionCode=\([0-9][0-9]*\).*/\1/p' | head -n 1")
+MANAGER_VERSION=$(device_shell "dumpsys package com.sukisu.nova 2>/dev/null | sed -n 's/.*versionCode=\([0-9][0-9]*\).*/\1/p' | head -n 1")
 
 if [ -z "$MANAGER_VERSION" ]; then
     MANAGER_STATE=absent
-elif [ "$MANAGER_VERSION" -ge 41150 ]; then
+elif [ "$MANAGER_VERSION" -ge 35000 ]; then
     MANAGER_STATE=current
 else
     MANAGER_STATE=outdated
@@ -131,8 +131,8 @@ if [ "$INSTALL_MANAGER" -eq 1 ]; then
 fi
 
 if [ "$MANAGER_ACTION" = install ] && [ -z "$SUKISU_APK" ]; then
-    SUKISU_APK="$CACHE_DIR/SukiSU_v4.3.0-r2_41150-release.apk"
-    download_checked "$SUKISU_APK" "$SUKISU_BASE/SukiSU_v4.3.0-r2_41150-release.apk" "$SUKISU_APK_SHA"
+    SUKISU_APK="$CACHE_DIR/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk"
+    download_checked "$SUKISU_APK" "$SUKISU_BASE/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk" "$SUKISU_APK_SHA"
 fi
 if [ -z "$SUKISU_KSUD" ]; then
     SUKISU_KSUD="$CACHE_DIR/ksud-aarch64-linux-android"
@@ -194,7 +194,7 @@ echo "kernel=$KERNEL"
 echo "boot_id=$BOOT_ID"
 echo "module=$MODULE_STATE"
 echo "plant_pid=${PLANT_PID:-none}"
-echo "manager_package=com.sukisu.ultra"
+echo "manager_package=com.sukisu.nova"
 echo "manager_version=${MANAGER_VERSION:-not-installed}"
 echo "manager_action=$MANAGER_ACTION"
 
@@ -339,7 +339,7 @@ printf '%s\n' "$PROOF" | grep -q 'uid=0(root)' || { echo "su root verification f
 printf '%s\n' "$PROOF" | grep -q 'context=u:r:ksu:s0' || { echo "KernelSU SELinux context missing" >&2; exit 1; }
 
 if [ "$INSTALL_MANAGER" -eq 1 ]; then
-    adbx shell 'monkey -p com.sukisu.ultra 1 >/dev/null 2>&1 || true'
+    adbx shell 'monkey -p com.sukisu.nova 1 >/dev/null 2>&1 || true'
 fi
 
 echo "SUKISU_ROOT_OK"
@@ -347,5 +347,5 @@ echo "serial=$SERIAL"
 echo "kernel=$KERNEL"
 echo "boot_id=$BOOT_ID"
 echo "slide=$SLIDE"
-echo "manager=com.sukisu.ultra"
+echo "manager=com.sukisu.nova"
 echo "work=$WORK"

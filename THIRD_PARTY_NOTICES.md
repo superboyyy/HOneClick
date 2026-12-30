@@ -5,7 +5,7 @@ HOneClick's MIT License applies only to original project code. Third-party compo
 ## KernelSU
 
 - Component: KernelSU kernel module, `ksud`, KernelSU Manager
-- Tested version: KernelSU `v3.3.1`, manager version code `32680`
+- Tested version: KernelSU `v3.3.2`, manager version code `32767`
 - Upstream: <https://github.com/tiann/KernelSU>
 - License: GNU General Public License v3.0
 - License text: [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)
@@ -43,17 +43,33 @@ the corresponding kernel-module obligations.
 HOneClick adds a preflight mode, a fixed socket path, HOneClick integration and a 115/117 KernelSU module loader. These files are not MIT-licensed HOneClick originals and must not be redistributed as such without permission from the upstream author.
 
 
-## SukiSU Ultra
+## SukiSU Nova (formerly SukiSU Ultra)
 
-- Component: SukiSU Ultra manager, `ksud`, and Android17-6.18 LKM
-- Tested version: `v4.3.0-r2`
-- Upstream: <https://github.com/SukiSU-Ultra/SukiSU-Ultra>
+- Component: SukiSU Nova manager (`com.sukisu.nova`), `ksud`, and per-KMI / legacy LKMs
+- Tested version: `v3.0.0`, manager version code `35000`
+- Upstream: <https://github.com/SukiSU-Nova/SukiSU-Nova>
 - License: GPL-2.0-only for kernel files; GPL-3.0-or-later for other components
 - License text: [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)
 
 The SukiSU flavor embeds the official release artifacts after verifying their
 upstream SHA-256 checksums. The LKM vermagic is adjusted to the documented
-Honor kernels, and its undefined symbols are resolved at runtime by HOneClick.
+Honor kernels, undefined symbols are resolved at runtime by HOneClick, and the
+6.1.157 builds carry the same `task_struct`/syscall-hook compatibility patches
+documented in `docs/99491-125/LKM-KMI.md`.
+
+## FinaSU
+
+- Component: FinaSU manager (`me.yuki.fina`), extracted `libksud.so` used as `ksud`, and legacy / per-KMI LKMs
+- Tested version: `v2.2.3`, manager version code `33475`
+- Upstream: <https://github.com/LyraVoid/FinaSU>
+- License: GPL-2.0-only for kernel files; GPL-3.0 for userspace components as declared by upstream
+- License text: [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)
+
+FinaSU is experimental in HOneClick. The manager APK is the official release;
+the bundled `ksud` is extracted from the release APK's arm64 libksud.so. The
+legacy 109/115/117 modules use the official 6.18 kg5 LKM family, while the
+per-KMI 125/C7D coverage uses the KernelSU-compatible LKM family documented in
+`ASSET_PROVENANCE.md`.
 
 ## AndroidLiquidGlass / Backdrop
 

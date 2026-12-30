@@ -18,7 +18,10 @@ Two independent changes are applied to the LKM binary:
 
 The stock android14-6.1 LKM also needs change 2 on the standard 6.1.157
 layout (CGA/CGL/DNP/ROL/C7D-136); pass --syscall-hook-only to skip change 1
-and all task_struct/signal relocations.
+and all task_struct/signal relocations. Supported stock templates include
+KernelSU v3.3.1/v3.3.2, SukiSU/Nova v3.0.0, and FinaSU v2.2.3; the helper
+also stores the old handler into the optional out-pointer (x2) used by
+FinaSU's syscall hooks.
 
 The script rejects any LKM whose .text does not match one of the two known
 stock templates, so it cannot accidentally patch a different KMI.
@@ -31,8 +34,10 @@ import struct
 from pathlib import Path
 
 STOCK_TEXT_SHA256 = {
-    "73799fd808e4236cbe70c62d033e6e14b9694d03e6c4f694ed949fb5744b1470": "sukisu",
-    "6581c43d1ab742d6f58adc8b4505f0629ef106ef78ed446eaa1e068e204dbbe1": "kernelsu",
+    "73799fd808e4236cbe70c62d033e6e14b9694d03e6c4f694ed949fb5744b1470": ("sukisu", 71, True),
+    "6581c43d1ab742d6f58adc8b4505f0629ef106ef78ed446eaa1e068e204dbbe1": ("kernelsu", 63, True),
+    "b6c990959655f6318e3e9c2bcaf6ceb2c172a517da5685b824a1f121d9a220a3": ("kernelsu-v3.3.2", 65, True),
+    "ed5e2d90452041967040c52d3e57ba601d8e44f6822ab3b74d9240d3451c1654": ("finasu-v2.2.3", 94, False),
 }
 
 # CGA/CGL/DNP/ROL layout (what the stock LKM was compiled for) -> BVL/FCP/ROD2.
@@ -74,10 +79,10 @@ TASK_OFFSET_MAP = {
 #   ldp x29, x30, [sp], #0x20
 #   ret
 HELPER_WORDS = [
-    0xA9BE7BFD, 0x910003FD, 0xF9400009, 0xF940002A, 0xCB09014A,
-    0x9342FD4A, 0xD340654A, 0x52A2800B, 0x2A0A016B, 0xB90013EB,
-    0xAA0903E0, 0x910043E1, 0x52800082, 0x52800063, 0x00000000,
-    0xA8C27BFD, 0xD65F03C0,
+    0xA9BE7BFD, 0x910003FD, 0xF9400009, 0xF940002A, 0xB4000042,
+    0xF9000049, 0xCB09014A, 0x9342FD4A, 0xD340654A, 0x52A2800B,
+    0x2A0A016B, 0xB90013EB, 0xAA0903E0, 0x910043E1, 0x52800082,
+    0x52800063, 0x00000000, 0xA8C27BFD, 0xD65F03C0,
 ]
 HELPER_SIZE = len(HELPER_WORDS) * 4
 
@@ -143,6 +148,7 @@ def patch(raw: bytes, syscall_hook_only: bool = False) -> tuple[bytes, int, int]
     digest = hashlib.sha256(text).hexdigest()
     if digest not in STOCK_TEXT_SHA256:
         raise PatchError(f"unsupported LKM .text SHA-256: {digest}")
+    template_name, full_expected, require_relative = STOCK_TEXT_SHA256[digest]
     syms, sym_names = symbols(raw, sections)
     for name in ("ksu_patch_text", "ksu_syscall_table_hook", "ksu_syscall_table_unhook"):
         if name not in syms:
@@ -180,22 +186,23 @@ def patch(raw: bytes, syscall_hook_only: bool = False) -> tuple[bytes, int, int]
         # ldr x8, [x28, #0x140] reads task+0x830 (real_cred in the stock CGA
         # layout).  BVL/FCP/ROD2 place real_cred at 0x838, so the relative
         # immediate must be 0x148.
-        mark_fn = syms.get("ksu_mark_running_process_locked")
-        if mark_fn is None:
-            raise PatchError("missing symbol ksu_mark_running_process_locked")
-        relative = []
-        for off in range(mark_fn, min(text_size, mark_fn + 0x400), 4):
-            insn = struct.unpack_from("<I", text, off)[0]
-            if (insn & 0xFFC00000) != 0xF9400000:  # LDR Xt, [Xn, #imm]
-                continue
-            imm = ((insn >> 10) & 0xFFF) * 8
-            if imm == 0x140:
-                new_insn = (insn & ~(0xFFF << 10)) | ((0x148 // 8) << 10)
-                struct.pack_into("<I", text, off, new_insn)
-                relative.append(off)
-        if len(relative) != 1:
-            raise PatchError(f"expected one thread_node-relative 0x140 access, got {relative}")
-        patched += len(relative)
+        if require_relative:
+            mark_fn = syms.get("ksu_mark_running_process_locked")
+            if mark_fn is None:
+                raise PatchError("missing symbol ksu_mark_running_process_locked")
+            relative = []
+            for off in range(mark_fn, min(text_size, mark_fn + 0x400), 4):
+                insn = struct.unpack_from("<I", text, off)[0]
+                if (insn & 0xFFC00000) != 0xF9400000:  # LDR Xt, [Xn, #imm]
+                    continue
+                imm = ((insn >> 10) & 0xFFF) * 8
+                if imm == 0x140:
+                    new_insn = (insn & ~(0xFFF << 10)) | ((0x148 // 8) << 10)
+                    struct.pack_into("<I", text, off, new_insn)
+                    relative.append(off)
+            if len(relative) != 1:
+                raise PatchError(f"expected one thread_node-relative 0x140 access, got {relative}")
+            patched += len(relative)
 
         # do_set_init_pgrp reads signal->pids[PIDTYPE_PGID/SID].  signal_struct is
         # 16 bytes larger before pids in the BVL/FCP/ROD2 layout (pids 0x170 ->
@@ -218,9 +225,8 @@ def patch(raw: bytes, syscall_hook_only: bool = False) -> tuple[bytes, int, int]
             raise PatchError(f"expected four signal->pids offsets, got {pgrp_hits}")
         patched += len(pgrp_hits)
 
-        expected = 71 if STOCK_TEXT_SHA256[digest] == "sukisu" else 63
-        if patched != expected:
-            raise PatchError(f"expected {expected} task offset immediates, patched {patched}")
+        if patched != full_expected:
+            raise PatchError(f"expected {full_expected} task offset immediates, patched {patched}")
 
     # 2. Find the syscall-table patch call and redirect to the stub helper.
     patch_text = syms["ksu_patch_text"]
@@ -244,7 +250,7 @@ def patch(raw: bytes, syscall_hook_only: bool = False) -> tuple[bytes, int, int]
     if helper + HELPER_SIZE > text_size:
         raise PatchError("helper does not fit in .text")
     words = list(HELPER_WORDS)
-    helper_call = helper + 0x38
+    helper_call = helper + (len(HELPER_WORDS) - 3) * 4
     words[-3] = bl(helper_call, patch_text)
     for i, word in enumerate(words):
         struct.pack_into("<I", text, helper + i * 4, word)

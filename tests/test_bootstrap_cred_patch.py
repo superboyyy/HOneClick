@@ -25,10 +25,20 @@ class BootstrapCredentialPatchTests(unittest.TestCase):
         )
         cls.fixed = module.patch(cls.original)
 
-    def test_reproducible_output_matches_bundled_module(self):
+    def test_reproducible_output_matches_legacy_fixture(self):
         self.assertEqual(self.fixed, module.patch(self.original))
-        self.assertEqual(self.fixed, (ROOT / "src/kernelsu/assets/ksu-template.ko").read_bytes())
         self.assertEqual(hashlib.sha256(self.fixed).hexdigest(), "86ed32a0946490736850d0c5d7a703c6e5bfde541e82864ed892b31e2b590563")
+
+    def test_current_bundled_module_uses_v332_patch_and_vermagic(self):
+        bundled = ROOT / "src/kernelsu/assets/ksu-template.ko"
+        self.assertEqual(
+            hashlib.sha256(bundled.read_bytes()).hexdigest(),
+            "649262c171bae4d30e9dc2b26984f4ae0e8926ccab11d58a5591523136b58526",
+        )
+        elf = ELFFile(io.BytesIO(bundled.read_bytes()))
+        names = {s.name for s in elf.get_section_by_name(".symtab").iter_symbols()}
+        self.assertIn("prepare_kernel_cred", names)
+        self.assertIn("init_task", names)
 
     def test_other_sections_and_runtime_code_are_unchanged(self):
         before = ELFFile(io.BytesIO(self.original))

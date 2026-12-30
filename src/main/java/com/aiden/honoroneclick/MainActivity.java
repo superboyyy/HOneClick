@@ -1281,9 +1281,9 @@ public final class MainActivity extends ComponentActivity implements UiActions {
 
     private int managerUapiForUar() {
         String key = manager.getKey();
-        if ("kernelsu".equals(key)) return 5;   // v3.3.1
-        if ("sukisu".equals(key)) return 7;     // v4.3.0-r2
-        if ("finasu".equals(key)) return 7;     // v1.8.2
+        if ("kernelsu".equals(key)) return 7;   // v3.3.2
+        if ("sukisu".equals(key)) return 7;     // SukiSU Nova v3.0.0
+        if ("finasu".equals(key)) return 7;     // v2.2.3
         return 6;
     }
 

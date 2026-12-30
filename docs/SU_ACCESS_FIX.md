@@ -31,11 +31,24 @@ load `&init_task` and calls `prepare_kernel_cred` instead of `prepare_creds`.
 It removes that one diagnostic call, updates the relevant relocations, and keeps
 the other module sections and runtime code unchanged.
 
-Input SHA-256:
+Input SHA-256 (original v3.3.1-era template):
 `e33b7c5dbbef2206571c99b13eadf1bc99a11d3182f6e5f3e2540c6ca9568003`
 
 Output SHA-256:
 `86ed32a0946490736850d0c5d7a703c6e5bfde541e82864ed892b31e2b590563`
+
+The patch script also supports the official KernelSU v3.3.2 android17-6.18 LKM:
+
+Input SHA-256 (v3.3.2):
+`0da628fe6f8b240bf2c17421d7d1af24293e9220497bc485baf2126f5f755d12`
+
+Output SHA-256 (before 109 vermagic):
+`a2e4e2edfa203e26ef5c1e81f8dd0958102b3823121c49f6aa21cf386e0f4aef`
+
+The bundled `src/kernelsu/assets/ksu-template.ko` is the v3.3.2 patched output with
+the 109 target vermagic appended (SHA-256
+`649262c171bae4d30e9dc2b26984f4ae0e8926ccab11d58a5591523136b58526`); the
+115/117 templates are derived from it with their own vermagic.
 
 The source asset in the initial release (`87dfc2e`) and in the 2.0 Beta base
 (`9c6769f`) has the same input hash. To reproduce, retrieve that original asset

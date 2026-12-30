@@ -1,8 +1,8 @@
-# SukiSU Ultra command-line root
+# SukiSU Nova command-line root
 
 `scripts/root-98260-sukisu.sh` is a standalone command-line variant of the
 CVE-2026-98260 flow. It runs independently from the APK build and downloads the
-official SukiSU Ultra manager, `ksud`, and LKM release directly.
+official SukiSU Nova manager, `ksud`, and LKM release directly.
 
 ## Requirements
 
@@ -11,11 +11,11 @@ official SukiSU Ultra manager, `ksud`, and LKM release directly.
 - `adb`, `python3`, and `curl`
 - USB debugging enabled with the device online
 
-The default SukiSU Ultra release is `v4.3.0-r2`. The script downloads its
+The default SukiSU Nova release is `v3.0.0`. The script downloads its
 aarch64 `ksud` and Android17-6.18 LKM into the local cache and verifies fixed
 SHA-256 checksums before use.
 
-If `com.sukisu.ultra` is already installed with version code `41150` or newer,
+If `com.sukisu.nova` is already installed with version code `35000` or newer,
 the manager APK is neither downloaded nor reinstalled. Use
 `--reinstall-manager` to force the pinned APK installation, or
 `--no-manager-install` to skip manager handling entirely.
@@ -42,15 +42,15 @@ ANDROID_SERIAL=<DEVICE_SERIAL> \
 The script performs this sequence:
 
 1. Verifies the exact kernel and 98260 profile.
-2. Reuses an installed SukiSU Ultra manager; installs the pinned APK only when
-   it is missing or older than version code `41150`.
-3. Stages the 98260 helpers and official SukiSU `ksud`.
+2. Reuses an installed SukiSU Nova manager; installs the pinned APK only when
+   it is missing or older than version code `35000`.
+3. Stages the 98260 helpers and official SukiSU Nova `ksud`.
 4. Measures the KASLR slide.
-5. Patches the official SukiSU LKM vermagic and undefined symbols.
+5. Patches the official SukiSU Nova LKM vermagic and undefined symbols.
 6. Starts one 98260 plant instance in a quiet, single-instance flow.
 7. Loads the patched SukiSU LKM through the temporary root channel.
 8. Runs `ksu_grant`, installs `ksud`, and verifies `/system/bin/su`.
-9. Launches `com.sukisu.ultra`.
+9. Launches `com.sukisu.nova`.
 
 `--preflight` is optional; normal execution follows the same quiet path used by
 HOneClick. A failed preflight stops before the destructive stage.
@@ -79,6 +79,6 @@ Use explicitly verified local SukiSU files instead of downloading:
 - `scripts/patch-kernel-module.py`: pure-Python ELF64 relocatable patcher for
   exact vermagic and runtime symbol addresses
 
-The official SukiSU Ultra components are licensed under GPL-2.0/GPL-3.0. This
+The official SukiSU Nova components are licensed under GPL-2.0/GPL-3.0. This
 CLI downloads the pinned upstream release by default (the `sukisu` APK flavor
 separately embeds verified upstream artifacts under `src/sukisu/assets/`).
