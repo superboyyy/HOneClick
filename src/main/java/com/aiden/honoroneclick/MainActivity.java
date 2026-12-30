@@ -1281,7 +1281,7 @@ public final class MainActivity extends ComponentActivity implements UiActions {
 
     private int managerUapiForUar() {
         String key = manager.getKey();
-        if ("kernelsu".equals(key)) return 5;   // v3.3.1
+        if ("kernelsu".equals(key)) return 5;   // 143204 UAR LKM 仍为 v3.3.1
         if ("sukisu".equals(key)) return 7;     // v4.3.0-r2
         if ("finasu".equals(key)) return 7;     // v1.8.2
         return 6;

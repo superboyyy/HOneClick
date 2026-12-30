@@ -16,9 +16,9 @@ ANDROID_HOME = Path(os.environ.get("ANDROID_HOME", "/Users/aiden/Library/Android
 EXPECTED = {
     "kernelsu": {
         "package": "me.weishu.kernelsu",
-        "version": 32680,
+        "version": 32767,
         "cert": "c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6",
-        "apk_sha": "b4a059ace71de2fa65cc7f12b1c58d55fc23ab25e057ee4230ce779742abe450",
+        "apk_sha": "6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790",
     },
     "sukisu": {
         "package": "com.sukisu.ultra",

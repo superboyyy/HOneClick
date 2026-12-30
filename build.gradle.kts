@@ -22,8 +22,8 @@ android {
         applicationId = "com.aiden.honeclick"
         minSdk = 29
         targetSdk = 35
-        versionCode = 73
-        versionName = "2.1 Beta 3"
+        versionCode = 74
+        versionName = "2.1 Beta 4"
     }
 
     compileOptions {
@@ -41,12 +41,12 @@ android {
         create("kernelsu") {
             dimension = "manager"
             buildConfigField("String", "ROOT_MANAGER_PACKAGE", "\"me.weishu.kernelsu\"")
-            buildConfigField("long", "ROOT_MANAGER_VERSION_CODE", "32680L")
+            buildConfigField("long", "ROOT_MANAGER_VERSION_CODE", "32767L")
             buildConfigField("String", "ROOT_MANAGER_CERT_SHA256",
                 "\"c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6\"")
             buildConfigField("String", "ROOT_MANAGER_ASSET_NAME", "\"KernelSUManager.apk\"")
             buildConfigField("String", "ROOT_MANAGER_ASSET_SHA256",
-                "\"b4a059ace71de2fa65cc7f12b1c58d55fc23ab25e057ee4230ce779742abe450\"")
+                "\"6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790\"")
             buildConfigField("String", "ROOT_MANAGER_NAME", "\"KernelSU\"")
             buildConfigField("String", "ROOT_MANAGER_LKM_ASSET", "\"ksu-template-117.ko\"")
             buildConfigField("String", "ROOT_MANAGER_SYMS_ASSET", "\"ko_syms-117.txt\"")

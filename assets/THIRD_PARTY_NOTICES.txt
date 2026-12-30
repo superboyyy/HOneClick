@@ -1,7 +1,7 @@
 HOneClick third-party notices
 
 KernelSU (including ksud and KernelSU Manager)
-Tested version: v3.3.1 / manager version code 32680
+Tested version: v3.3.2 / manager version code 32767
 https://github.com/tiann/KernelSU
 Licensed under GNU General Public License v3.0.
 The bundled kernel module is modified and declares license=GPL.
