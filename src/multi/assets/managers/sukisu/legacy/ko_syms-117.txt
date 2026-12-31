@@ -55,10 +55,6 @@ alt_cb_patch_nops 0xffffffc081375348
 anon_inode_create_getfile 0xffffffc08079f314
 anon_inode_getfile 0xffffffc08014fee0
 arm64_use_ng_mappings 0xffffffc0826ebe0c
-audit_log_end 0xffffffc08033facc
-audit_log_format 0xffffffc08033f624
-audit_log_n_untrustedstring 0xffffffc0805a8490
-audit_log_start 0xffffffc08033ede4
 avc_has_perm 0xffffffc0800b9c08
 avc_ss_reset 0xffffffc08093e6e0
 avtab_alloc 0xffffffc08094a248
@@ -76,7 +72,6 @@ btf_type_by_id 0xffffffc080429e5c
 btf_type_skip_modifiers 0xffffffc080674b00
 caches_clean_inval_pou 0xffffffc0802c9efc
 call_rcu 0xffffffc0801488a8
-cap_capable 0xffffffc080238754
 change_pid 0xffffffc0803ace44
 commit_creds 0xffffffc08033afac
 cond_compute_av 0xffffffc0801454a8
@@ -132,10 +127,8 @@ ihold 0xffffffc080277a30
 init_mm 0xffffffc0827c5c40
 init_pid_ns 0xffffffc082712278
 init_task 0xffffffc0826ff240
-init_user_ns 0xffffffc0827110e0
 init_uts_ns 0xffffffc082896610
 init_wait_entry 0xffffffc0802a18c0
-inode_owner_or_capable 0xffffffc0802987ac
 iput 0xffffffc0800c99dc
 iterate_dir 0xffffffc08076aa48
 kallsyms_lookup 0xffffffc0805928d8
@@ -202,7 +195,6 @@ security_bounded_transition 0xffffffc080951244
 security_release_secctx 0xffffffc08007274c
 security_secctx_to_secid 0xffffffc080938f94
 security_secid_to_secctx 0xffffffc08026e3d8
-security_validate_transition 0xffffffc08033a1cc
 selinux_blob_sizes 0xffffffc081a8aaf8
 selinux_state 0xffffffc08299a6f0
 selinux_status_update_policyload 0xffffffc080948708

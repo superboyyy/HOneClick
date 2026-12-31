@@ -21,10 +21,10 @@ EXPECTED = {
         "apk_sha": "6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790",
     },
     "sukisu": {
-        "package": "com.sukisu.nova",
-        "version": 35000,
+        "package": "com.sukisu.ultra",
+        "version": 41150,
         "cert": "947ae944f3de4ed4c21a7e4f7953ecf351bfa2b36239da37a34111ad29993eef",
-        "apk_sha": "1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85",
+        "apk_sha": "6fe64e7bcf9fd768c58f46afea2f27ee9fb85d2783472a7e81334df21e700636",
     },
     "finasu": {
         "package": "me.yuki.fina",

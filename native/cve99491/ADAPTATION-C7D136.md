@@ -85,10 +85,10 @@ struct cred size 176 (0xb0)
 | `assets/exp/C7D-136` | `d7017af2172f79ca26ec33c0b202a13d9c9a03e76a1c1ebe9d0328cfb51e5e43` |
 | `src/kernelsu/assets/lkm/C7D-136.ko` | `193a0a7917781dcc1f13f4a40fcafe38798616ecc589ee4ee3126aef4b05eb69` |
 | `src/kernelsu/assets/syms/C7D-136.txt` | `873bdad69663510768e349a96ab72fc2696a69099595435c96b9c5d4e6892a91` |
-| `src/sukisu/assets/lkm/C7D-136.ko` | `a39a4e95532556596fba20181a8b668903098252d77d63ade6ee902b27bbc9c2` |
+| `src/sukisu/assets/lkm/C7D-136.ko` | `80f06a75b7df4f2758a6df098c5f0839b3f5026d10fc63510589f46af629133c` |
 | `src/sukisu/assets/syms/C7D-136.txt` | `19b00805bef006431bc552ae29927463782695bac405564b3f96a80288de2394` |
 
-LKM 使用 stock `android14-6.1` KernelSU / SukiSU 模板修改 vermagic，并用 `scripts/patch-99491-lkm.py --syscall-hook-only` 修复 syscall-hook：这些 6.1.157 内核上写入 `.rodata` `sys_call_table` 槽不生效，必须把 `__arm64_sys_ni_syscall` 的 `.text` 入口改成跳到 `ksu_syscall_dispatcher`，否则模块加载后 `execve` 会返回 `ENOSYS`。标准布局不需要 `task_struct` 偏移调整。KernelSU v3.3.2 243/243、SukiSU Nova 261/261 个 undefined 符号全部解析，无缺失；FinaSU per-KMI 使用官方 v2.2.3 LKM，267/267 个 undefined 符号全部解析。
+LKM 使用 stock `android14-6.1` KernelSU / SukiSU 模板修改 vermagic，并用 `scripts/patch-99491-lkm.py --syscall-hook-only` 修复 syscall-hook：这些 6.1.157 内核上写入 `.rodata` `sys_call_table` 槽不生效，必须把 `__arm64_sys_ni_syscall` 的 `.text` 入口改成跳到 `ksu_syscall_dispatcher`，否则模块加载后 `execve` 会返回 `ENOSYS`。标准布局不需要 `task_struct` 偏移调整。KernelSU v3.3.2 243/243、SukiSU Ultra 261/261 个 undefined 符号全部解析，无缺失；FinaSU per-KMI 使用官方 v2.2.3 LKM，267/267 个 undefined 符号全部解析。
 
 ## 5. 真机验证
 

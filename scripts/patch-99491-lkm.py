@@ -19,11 +19,11 @@ Two independent changes are applied to the LKM binary:
 The stock android14-6.1 LKM also needs change 2 on the standard 6.1.157
 layout (CGA/CGL/DNP/ROL/C7D-136); pass --syscall-hook-only to skip change 1
 and all task_struct/signal relocations. Supported stock templates include
-KernelSU v3.3.1/v3.3.2, SukiSU/Nova v3.0.0, and FinaSU v2.2.3; the helper
+KernelSU v3.3.1/v3.3.2, SukiSU Ultra, and FinaSU v2.2.3; the helper
 also stores the old handler into the optional out-pointer (x2) used by
 FinaSU's syscall hooks.
 
-The script rejects any LKM whose .text does not match one of the two known
+The script rejects any LKM whose .text does not match one of the known
 stock templates, so it cannot accidentally patch a different KMI.
 """
 from __future__ import annotations

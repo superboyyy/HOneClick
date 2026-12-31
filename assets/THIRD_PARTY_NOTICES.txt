@@ -7,9 +7,9 @@ Licensed under GNU General Public License v3.0.
 The bundled kernel module is modified and declares license=GPL.
 Corresponding-source and redistribution review is required.
 
-SukiSU Nova (including ksud, SukiSU Manager, and LKM)
-Tested version: v3.0.0 / manager version code 35000
-https://github.com/SukiSU-Nova/SukiSU-Nova
+SukiSU Ultra (including ksud, SukiSU Ultra Manager, and LKM)
+Tested version: v4.3.0-r2 / manager version code 41150
+https://github.com/SukiSU-Ultra/SukiSU-Ultra
 Licensed under GPL-2.0-only (kernel module) and GPL-3.0-or-later (userspace/manager).
 
 FinaSU (including manager, ksud, and LKM)

@@ -43,11 +43,11 @@ the corresponding kernel-module obligations.
 HOneClick adds a preflight mode, a fixed socket path, HOneClick integration and a 115/117 KernelSU module loader. These files are not MIT-licensed HOneClick originals and must not be redistributed as such without permission from the upstream author.
 
 
-## SukiSU Nova (formerly SukiSU Ultra)
+## SukiSU Ultra
 
-- Component: SukiSU Nova manager (`com.sukisu.nova`), `ksud`, and per-KMI / legacy LKMs
-- Tested version: `v3.0.0`, manager version code `35000`
-- Upstream: <https://github.com/SukiSU-Nova/SukiSU-Nova>
+- Component: SukiSU Ultra manager, `ksud`, and Android17-6.18 LKM
+- Tested version: `v4.3.0-r2`
+- Upstream: <https://github.com/SukiSU-Ultra/SukiSU-Ultra>
 - License: GPL-2.0-only for kernel files; GPL-3.0-or-later for other components
 - License text: [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)
 

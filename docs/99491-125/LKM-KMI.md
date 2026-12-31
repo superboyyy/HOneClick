@@ -7,7 +7,7 @@
 ## 模板来源
 
 - KernelSU `v3.3.2`：`lkm-aarch64-<kmi>_kernelsu.ko`
-- SukiSU Nova `v3.0.0`：`lkm-aarch64-<kmi>_kernelsu.ko`
+- SukiSU Ultra `v3.0.0`：`lkm-aarch64-<kmi>_kernelsu.ko`
 
 | KMI | 构建数 | KernelSU 模板 | SukiSU 模板 | KSU 符号 | SukiSU 符号 |
 |---|---:|---|---|---:|---:|
@@ -73,6 +73,6 @@ __ubsan_handle_cfi_check_fail_abort -> __ubsan_handle_cfi_check_fail
 - 内核配置开启 `CONFIG_MODULE_SIG_FORCE=y`，`sig_enforce` 是 `bool_enable_only`，sysfs 写 0 无效。`generate_model.py` 从内核 ELF 提取 `sig_enforce` 符号地址写入生成源码的 `SIG_ENFORCE_LINK`；`exp125` 在 SELinux permissive 后、释放 `finit_module` 前用 8 字节 UAF 零写清除它。其余 125 构建该宏为 `0`，运行时读取 `/sys/module/module/parameters/sig_enforce`，未开启强制时不动作；开启但缺少地址则直接报错退出。
 - 这三个内核的 `task_struct` 布局（`posix_cputimers` 之前的字段起）比 CGA/CGL/DNP/ROL 大，随 APK 的 android14-6.1 LKM 是按后者编译的。`scripts/patch-99491-lkm.py` 将 SukiSU / KernelSU 的 BVL/FCP/ROD2 6.1.157 LKM 中 71（SukiSU）或 63（KernelSU v3.3.1）/ 65（KernelSU v3.3.2）处 `task_struct`/嵌套字段访问立即数改为 BVL/FCP/ROD2 布局，包括 `ksu_mark_running_process_locked` 里通过 `&task->thread_node` 读取 `real_cred` 的相对立即数 `0x140 -> 0x148`、内嵌 `seccomp` 字段（`mode 0x900 -> 0x908`、`filter_count 0x904 -> 0x90c`、`filter 0x908 -> 0x910`）、以及 `do_set_init_pgrp` 中 `signal->pids` 偏移与 `init_task+0x890 -> init_task+0x898` 重定位；CGA/CGL/DNP/ROL 等标准 6.1.157 布局不做 task_struct 偏移调整。
 - 这些 6.1.157 内核的 `.rodata` `sys_call_table` 槽经 fixmap 写入不生效，导致被 sys_enter tracepoint 重定向的 syscall 落入仍指向 `__arm64_sys_ni_syscall` 的槽位并返回 `ENOSYS`（`su`/supercall，以及 #16 复测确认的 `execve`）。同一个脚本把 `ksu_syscall_table_hook` 重定向到原 `ksu_syscall_table_unhook` 位置的新 helper：读取槽内原 handler（`__arm64_sys_ni_syscall`）和新的 dispatcher，生成 `b ksu_syscall_dispatcher` 指令，再用 flags=3（icache+dcache）的 `ksu_patch_text` 写入 `__arm64_sys_ni_syscall` 的 `.text` 入口。模块不会被卸载，因此失去 unhook 在当前使用场景可接受。
-- #16 后续真机复测发现标准 6.1.157 布局的 `C7D-136`（以及同样使用 stock `android14-6.1` LKM 的 `CGA`/`CGL`/`DNP`/`ROL`）在模块加载后 `execve` 返回 `ENOSYS`，原因相同；这些构建使用 `scripts/patch-99491-lkm.py --syscall-hook-only` 只应用第 2 项 syscall-hook 修复，不改 task_struct/signal 偏移。FinaSU 在 per-KMI 覆盖上使用 KernelSU v3.3.2 兼容 LKM；legacy 109/115/117 使用官方 FinaSU v2.2.3 kg5 6.18 LKM。最近一次更新将 KernelSU 升至 v3.3.2、SukiSU 升级并更名至 SukiSU Nova v3.0.0（`com.sukisu.nova` / 35000）、FinaSU 升至 v2.2.3（33475）。
+- #16 后续真机复测发现标准 6.1.157 布局的 `C7D-136`（以及同样使用 stock `android14-6.1` LKM 的 `CGA`/`CGL`/`DNP`/`ROL`）在模块加载后 `execve` 返回 `ENOSYS`，原因相同；这些构建使用 `scripts/patch-99491-lkm.py --syscall-hook-only` 只应用第 2 项 syscall-hook 修复，不改 task_struct/signal 偏移。FinaSU 在 per-KMI 覆盖上使用 KernelSU v3.3.2 兼容 LKM；legacy 109/115/117 使用官方 FinaSU v2.2.3 kg5 6.18 LKM。最近一次更新将 KernelSU 升至 v3.3.2、FinaSU 升至 v2.2.3（33475）；SukiSU 保持 Ultra v4.3.0-r2（`com.sukisu.ultra` / 41150）。
 
 输入/输出校验：脚本只接受已知的 stock `.text` SHA-256，输出哈希记录在 `ASSET_SHA256SUMS`。此补丁尚未在本仓库环境中用真机复测。
