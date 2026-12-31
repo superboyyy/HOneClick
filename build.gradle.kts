@@ -23,7 +23,7 @@ android {
         minSdk = 29
         targetSdk = 35
         versionCode = 77
-        versionName = "2.1 Beta 4"
+        versionName = "2.1"
     }
 
     compileOptions {
